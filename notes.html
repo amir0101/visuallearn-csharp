@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes &amp; Resources — VisualLearn C#</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=6.0.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css?v=6.0.0" />
+  <link rel="stylesheet" href="css/layout.css?v=6.0.0" />
+  <link rel="stylesheet" href="css/components.css?v=6.0.0" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html" aria-label="VisualLearn C# home">
+        <span class="brand-mark">C#</span>
+        <span class="brand-text">VisualLearn</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      <div class="nav-menu">
+        <nav class="nav-links" aria-label="Primary">
+          <a href="index.html" class="nav-link">Home</a>
+          <a href="lesson.html?id=introduction-to-csharp" class="nav-link">Lessons</a>
+          <a href="notes.html" class="nav-link active">Notes</a>
+          <a href="admin.html" class="nav-link admin-only" hidden>Admin</a>
+        </nav>
+        <div class="nav-actions">
+          <span id="auth-area"></span>
+          <a href="login.html" class="btn btn-ghost">Log in</a>
+          <a href="signup.html" class="btn btn-primary">Get started</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="notes-layout">
+
+      <!-- ============ SIDEBAR: grouped module list ============ -->
+      <aside class="notes-sidebar">
+        <h2 style="margin-bottom:var(--space-4)">Resources</h2>
+        <div id="module-list">
+          <p class="text-sm text-muted">Loading modules…</p>
+        </div>
+      </aside>
+
+      <!-- ============ MAIN: module title + PDF grid ============ -->
+      <section>
+        <div class="section-head" style="margin-bottom:var(--space-5); display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); flex-wrap:wrap">
+          <div>
+            <h2 id="module-title">Notes &amp; Resources</h2>
+            <p id="module-subtitle">Download lesson PDFs, cheat sheets, and reference material.</p>
+          </div>
+          <input type="search" id="notes-search" class="search-input" placeholder="🔍 Search resources…" aria-label="Search resources" />
+        </div>
+
+        <div id="notes-status" class="lesson-status">
+          <span class="spinner-inline"></span> Loading resources…
+        </div>
+
+        <div class="notes-grid" id="notes-grid" hidden></div>
+
+        <div id="notes-empty" class="lesson-status" hidden>
+          <strong>No PDFs uploaded yet.</strong><br>
+          <span class="text-sm">Admins can attach a PDF from the lesson editor on the Admin dashboard.</span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand" href="index.html" style="margin-bottom:var(--space-3)">
+          <span class="brand-mark">C#</span><span class="brand-text">VisualLearn</span>
+        </a>
+        <p style="max-width:36ch">A visual learning platform for the C# / Visual Programming course.</p>
+      </div>
+      <div>
+        <h4>Learn</h4>
+        <a href="lesson.html?id=introduction-to-csharp">Lessons</a>
+        <a href="notes.html">Notes &amp; Resources</a>
+      </div>
+      <div>
+        <h4>Account</h4>
+        <a href="login.html">Log in</a>
+        <a href="signup.html">Sign up</a>
+        <a href="admin.html" class="admin-only" hidden>Admin</a>
+      </div>
+      <div>
+        <h4>Course</h4>
+        <a href="index.html">Home</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© 2026 VisualLearn C#. Built for the Visual Programming course.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js?v=6.0.0"></script>
+  <script src="js/auth.js?v=6.0.0"></script>
+  <script src="js/nav.js?v=6.0.0"></script>
+  <script src="js/notes.js?v=6.0.0"></script>
+</body>
+</html>

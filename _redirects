@@ -1,0 +1,6 @@
+# Netlify redirect rules.
+# Every route that isn't an actual file falls back to index.html — this
+# prevents 404s if someone refreshes on a deep link or shares a lesson URL.
+# Since our site uses plain .html files with ?id= query params (not pushState
+# paths), the main rule below is a safety net.
+/* /index.html 200

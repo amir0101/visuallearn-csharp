@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisualLearn C# — Learn C# Visually</title>
+  <meta name="description" content="A visual, beginner-friendly learning platform for the C# / Visual Programming course." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=6.0.0" />
+  <!-- Fonts: Inter for UI text, Fira Code for code. Falls back to system fonts offline. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css?v=6.0.0" />
+  <link rel="stylesheet" href="css/layout.css?v=6.0.0" />
+  <link rel="stylesheet" href="css/components.css?v=6.0.0" />
+</head>
+<body>
+
+  <!-- ============ HEADER / NAV ============ -->
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html" aria-label="VisualLearn C# home">
+        <span class="brand-mark">C#</span>
+        <span class="brand-text">VisualLearn</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      <div class="nav-menu">
+        <nav class="nav-links" aria-label="Primary">
+        <a href="index.html" class="nav-link active">Home</a>
+        <a href="lesson.html?id=introduction-to-csharp" class="nav-link">Lessons</a>
+        <a href="notes.html" class="nav-link">Notes</a>
+        <a href="admin.html" class="nav-link admin-only" hidden>Admin</a>
+      </nav>
+        <div class="nav-actions">
+          <span id="auth-area"></span>
+          <a href="login.html" class="btn btn-ghost">Log in</a>
+          <a href="signup.html" class="btn btn-primary">Get started</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="container hero">
+      <div class="hero-copy">
+        <span class="hero-eyebrow">● Visual Programming Course</span>
+        <h1>Learn C# by <span style="color:var(--color-primary)">seeing</span> it, not just reading it.</h1>
+        <p class="lead">
+          Bite-sized lessons, runnable code examples, downloadable notes, and
+          quick quizzes — designed to take you from your first <code>Console.WriteLine</code>
+          to confident C# fundamentals.
+        </p>
+        <div class="hero-actions">
+          <a href="lesson.html?id=introduction-to-csharp" class="btn btn-primary">Start learning →</a>
+          <a href="notes.html" class="btn btn-ghost">Browse notes</a>
+        </div>
+      </div>
+
+      <!-- Decorative "code poster" -->
+      <div class="hero-visual" aria-hidden="true">
+        <div class="dot-row">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        </div>
+<pre style="background:transparent;padding:0;color:#e2e8f0;"><span style="color:#c4b5fd">using</span> System;
+
+<span style="color:#c4b5fd">class</span> <span style="color:#93c5fd">Program</span> {
+  <span style="color:#c4b5fd">static void</span> <span style="color:#fcd34d">Main</span>() {
+    <span style="color:#94a3b8">// your first line</span>
+    Console.<span style="color:#6ee7b7">WriteLine</span>(<span style="color:#fca5a5">"Hello, C#!"</span>);
+  }
+}</pre>
+      </div>
+    </section>
+
+    <!-- ============ FEATURED LESSONS (BENTO) ============ -->
+    <section class="container section">
+      <div class="section-head">
+        <h2>Featured lessons</h2>
+        <p>A curated path through the course. Pick any tile to jump straight into a lesson.</p>
+      </div>
+
+      <div class="bento">
+        <!-- Big intro tile -->
+        <a href="lesson.html?id=introduction-to-csharp" class="card card-hover bento-card span-2 row-2" style="text-decoration:none">
+          <div>
+            <div class="bento-icon">▶</div>
+            <h3>Introduction to C#</h3>
+            <p>Set up your environment and write your very first program. No prior experience needed.</p>
+          </div>
+          <span class="badge badge-primary">Beginner · 6 lessons</span>
+        </a>
+
+        <a href="lesson.html?id=variables-and-types" class="card card-hover bento-card" style="text-decoration:none">
+          <div><div class="bento-icon">🔤</div><h3>Variables &amp; Types</h3></div>
+          <span class="badge">Core</span>
+        </a>
+
+        <a href="lesson.html?id=control-flow" class="card card-hover bento-card" style="text-decoration:none">
+          <div><div class="bento-icon">🔀</div><h3>Control Flow</h3></div>
+          <span class="badge">Core</span>
+        </a>
+
+        <a href="lesson.html?id=methods" class="card card-hover bento-card" style="text-decoration:none">
+          <div><div class="bento-icon">⚙️</div><h3>Methods</h3></div>
+          <span class="badge">Core</span>
+        </a>
+
+        <a href="lesson.html?id=object-oriented" class="card card-hover bento-card span-2" style="text-decoration:none">
+          <div>
+            <div class="bento-icon">🧩</div>
+            <h3>Object-Oriented Programming</h3>
+            <p>Classes, objects, inheritance and polymorphism — explained with visuals.</p>
+          </div>
+          <span class="badge badge-accent">Advanced</span>
+        </a>
+
+        <a href="lesson.html?id=collections" class="card card-hover bento-card" style="text-decoration:none">
+          <div><div class="bento-icon">📚</div><h3>Collections</h3></div>
+          <span class="badge">Core</span>
+        </a>
+
+        <a href="lesson.html?id=exception-handling" class="card card-hover bento-card" style="text-decoration:none">
+          <div><div class="bento-icon">🛡️</div><h3>Exception Handling</h3></div>
+          <span class="badge badge-warning">Important</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ "WHY" STRIP ============ -->
+    <section class="container section-sm">
+      <div class="bento">
+        <div class="card bento-card">
+          <h3>📝 Notes &amp; PDFs</h3>
+          <p>Every lesson ships with downloadable summaries for offline study.</p>
+        </div>
+        <div class="card bento-card">
+          <h3>✅ Quick Quizzes</h3>
+          <p>Check your understanding after each topic with a short quiz.</p>
+        </div>
+        <div class="card bento-card">
+          <h3>💡 Practice</h3>
+          <p>Hands-on exercises that build on what you just learned.</p>
+        </div>
+        <div class="card bento-card">
+          <h3>📈 Track Progress</h3>
+          <p>Admins can manage content; students follow a clear path.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand" href="index.html" style="margin-bottom:var(--space-3)">
+          <span class="brand-mark">C#</span><span class="brand-text">VisualLearn</span>
+        </a>
+        <p style="max-width:36ch">A visual learning platform for the C# / Visual Programming course.</p>
+      </div>
+      <div>
+        <h4>Learn</h4>
+        <a href="lesson.html?id=introduction-to-csharp">Lessons</a>
+        <a href="notes.html">Notes &amp; Resources</a>
+        <a href="lesson.html?id=introduction-to-csharp">Quizzes</a>
+      </div>
+      <div>
+        <h4>Account</h4>
+        <a href="login.html">Log in</a>
+        <a href="signup.html">Sign up</a>
+        <a href="admin.html" class="admin-only" hidden>Admin</a>
+      </div>
+      <div>
+        <h4>Course</h4>
+        <a href="#">Syllabus</a>
+        <a href="#">Schedule</a>
+        <a href="#">Support</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© 2026 VisualLearn C#. Built for the Visual Programming course.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js?v=6.0.0"></script>
+  <script src="js/auth.js?v=6.0.0"></script>
+  <script src="js/nav.js?v=6.0.0"></script>
+</body>
+</html>

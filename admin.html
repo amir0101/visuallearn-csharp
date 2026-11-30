@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — VisualLearn C#</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=6.0.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css?v=6.0.0" />
+  <link rel="stylesheet" href="css/layout.css?v=6.0.0" />
+  <link rel="stylesheet" href="css/components.css?v=6.0.0" />
+</head>
+<body>
+
+  <!-- ============ HEADER / NAV ============ -->
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html" aria-label="VisualLearn C# home">
+        <span class="brand-mark">C#</span>
+        <span class="brand-text">VisualLearn</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      <div class="nav-menu">
+        <nav class="nav-links" aria-label="Primary">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="lesson.html?id=introduction-to-csharp" class="nav-link">Lessons</a>
+        <a href="notes.html" class="nav-link">Notes</a>
+        <a href="admin.html" class="nav-link active">Admin</a>
+      </nav>
+        <div class="nav-actions">
+          <span id="auth-area"></span>
+          <a href="index.html" class="btn btn-ghost">View site</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTE: In Phase 4 this page will be GATED so only logged-in
+       admins can see it. For now it is shown statically. -->
+
+  <main class="container admin-layout">
+
+    <div class="admin-top">
+      <div>
+        <h1 style="font-size:1.75rem">Dashboard</h1>
+        <p>Manage lessons, track engagement, and publish updates.</p>
+      </div>
+      <button type="button" id="add-lesson" class="btn btn-primary">+ New lesson</button>
+    </div>
+
+    <p id="admin-banner" class="text-sm text-muted" style="margin-bottom:var(--space-4)"></p>
+
+    <!-- ============ ANALYTICS CARDS (populated by admin.js) ============ -->
+    <div class="stat-grid">
+      <div class="card stat-card">
+        <div class="stat-ico">📚</div>
+        <div class="stat-label">Total Lessons</div>
+        <div class="stat-value" id="stat-total">—</div>
+        <div class="stat-trend text-muted" id="stat-total-sub">loading…</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-ico">✅</div>
+        <div class="stat-label">Published</div>
+        <div class="stat-value" id="stat-published">—</div>
+        <div class="stat-trend up" id="stat-published-sub">visible to students</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-ico">📝</div>
+        <div class="stat-label">Drafts</div>
+        <div class="stat-value" id="stat-drafts">—</div>
+        <div class="stat-trend text-muted" id="stat-drafts-sub">not yet visible</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-ico">🗄️</div>
+        <div class="stat-label">Archived</div>
+        <div class="stat-value" id="stat-archived">—</div>
+        <div class="stat-trend down" id="stat-archived-sub">hidden from students</div>
+      </div>
+    </div>
+
+    <!-- ============ TABBED LESSON MANAGEMENT ============ -->
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button class="tab active" role="tab">All Lessons</button>
+        <button class="tab" role="tab">Published</button>
+        <button class="tab" role="tab">Drafts</button>
+        <button class="tab" role="tab">Archived</button>
+      </div>
+
+      <!-- CRUD table -->
+      <div class="admin-table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Module</th>
+              <th>Status</th>
+              <th>Updated</th>
+              <th style="text-align:right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="lessons-tbody">
+            <!-- Filled dynamically by admin.js; if JS is broken you'll see nothing here. -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination is hidden for now — shown automatically when lesson count exceeds page size. -->
+      <nav class="pagination" id="pagination" aria-label="Pagination" hidden></nav>
+    </div>
+
+    <!-- Lesson editor modal (create / edit) -->
+    <div class="modal-overlay" id="lesson-modal" hidden>
+      <div class="modal">
+        <h3 id="modal-title">New lesson</h3>
+        <form id="lesson-form">
+          <div class="field">
+            <label for="f-id-input">ID (slug, e.g. variables-and-types)</label>
+            <input id="f-id-input" required />
+          </div>
+          <div class="field">
+            <label for="f-title">Title</label>
+            <input id="f-title" required />
+          </div>
+          <div class="field-row" style="gap:var(--space-3)">
+            <div class="field" style="flex:1"><label for="f-module">Module</label><input id="f-module" /></div>
+            <div class="field" style="flex:1"><label for="f-status">Status</label>
+              <select id="f-status">
+                <option value="published">published</option>
+                <option value="draft">draft</option>
+                <option value="archived">archived</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row" style="gap:var(--space-3)">
+            <div class="field" style="flex:1"><label for="f-difficulty">Difficulty</label><input id="f-difficulty" /></div>
+            <div class="field" style="flex:1"><label for="f-duration">Duration</label><input id="f-duration" /></div>
+          </div>
+          <div class="field"><label for="f-author">Author</label><input id="f-author" /></div>
+          <div class="field">
+            <label>PDF (lesson notes)</label>
+            <input type="file" id="f-pdf" accept="application/pdf" />
+            <p class="text-xs text-muted" id="f-pdf-current" style="margin-top:4px"></p>
+          </div>
+          <div class="field">
+            <label for="f-content">Content (JSON array of blocks)</label>
+            <textarea id="f-content" rows="6"></textarea>
+          </div>
+          <div class="field">
+            <label for="f-concepts">Concepts (JSON array)</label>
+            <textarea id="f-concepts" rows="2"></textarea>
+          </div>
+          <p class="text-xs text-muted">Format: [{"type":"paragraph","text":"..."}, {"type":"heading","text":"..."}, {"type":"code","lang":"Program.cs","code":"..."}]</p>
+          <p id="modal-msg" class="text-sm"></p>
+          <div class="field-row" style="justify-content:flex-end; gap:var(--space-2); margin-top:var(--space-4)">
+            <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="modal-save">Save lesson</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="border:0;margin-top:0">
+      <p>© 2026 VisualLearn C#. Admin dashboard — Phase 1 static preview.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js?v=6.0.0"></script>
+  <script src="js/auth.js?v=6.0.0"></script>
+  <script src="js/nav.js?v=6.0.0"></script>
+  <script src="js/admin.js?v=6.0.0"></script>
+</body>
+</html>

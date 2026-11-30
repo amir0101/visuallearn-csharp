@@ -1,0 +1,495 @@
+/* =========================================================
+   lessons.js — Phase 5: data-driven lesson rendering
+   ---------------------------------------------------------
+   - Reads ?id= from the URL.
+   - Loads the lesson from Supabase if configured (sb is set),
+     otherwise falls back to data/lessons.json.
+   - Shows a loading spinner while fetching.
+   - Renders content, key concepts, PDF card, practice card,
+     prev/next nav, and an interactive quiz (Phase 5: real
+     grading with green/red feedback + score).
+   ========================================================= */
+
+/* ---- 1) URL helpers ---- */
+function getLessonId() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('id');
+}
+
+/* ---- 2) Row → lesson shape ---- */
+function pdfPublicUrl(pdfPath) {
+  if (!pdfPath) return null;
+  if (!sb) return null;
+  try {
+    const { data } = sb.storage.from('lesson-pdfs').getPublicUrl(pdfPath);
+    return data && data.publicUrl ? data.publicUrl : null;
+  } catch (e) { return null; }
+}
+
+function rowToLesson(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    module: row.module,
+    difficulty: row.difficulty,
+    duration: row.duration,
+    updated: row.updated,
+    author: row.author,
+    blocks: Array.isArray(row.content) ? row.content : [],
+    concepts: Array.isArray(row.concepts) ? row.concepts : [],
+    practice: row.practice || { text: '', cta: 'Open exercise →' },
+    quiz: Array.isArray(row.quiz) ? row.quiz : [],
+    pdf: { name: row.pdf_name, size: row.pdf_size, pages: row.pdf_pages, path: row.pdf_path },
+    pdfUrl: pdfPublicUrl(row.pdf_path),
+  };
+}
+
+/* ---- 3) Content blocks ---- */
+function buildBlock(block) {
+  if (block.type === 'heading') {
+    const h = document.createElement('h2');
+    h.textContent = block.text;
+    return h;
+  }
+  if (block.type === 'paragraph') {
+    const p = document.createElement('p');
+    p.textContent = block.text;
+    return p;
+  }
+  if (block.type === 'code') {
+    return buildCodeBlock(block.lang, block.code);
+  }
+  return document.createComment('unknown block type: ' + block.type);
+}
+
+function buildCodeBlock(lang, code) {
+  const wrap = document.createElement('div');
+  wrap.className = 'code-block';
+
+  const head = document.createElement('div');
+  head.className = 'code-head';
+
+  const langSpan = document.createElement('span');
+  langSpan.className = 'lang';
+  langSpan.textContent = lang || 'code';
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'copy-btn';
+  btn.textContent = '⧉ copy';
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      btn.textContent = '✓ copied';
+      setTimeout(() => (btn.textContent = '⧉ copy'), 1500);
+    } catch {
+      btn.textContent = 'copy failed';
+    }
+  });
+
+  head.append(langSpan, btn);
+
+  const pre = document.createElement('pre');
+  pre.textContent = code;
+
+  wrap.append(head, pre);
+  return wrap;
+}
+
+/* ---- 4) Quiz card — Phase 5: real grading ---- */
+function buildQuiz(quiz) {
+  const card = document.createElement('div');
+  card.className = 'card quiz-card';
+
+  if (!quiz || !quiz.length) {
+    // No quiz for this lesson — show a friendly note.
+    const empty = document.createElement('p');
+    empty.className = 'text-muted';
+    empty.textContent = 'No quiz for this lesson yet.';
+    card.append(empty);
+    return card;
+  }
+
+  const badge = document.createElement('span');
+  badge.className = 'badge badge-warning';
+  badge.textContent = 'Quiz';
+
+  const title = document.createElement('h3');
+  title.style.marginTop = 'var(--space-2)';
+  title.textContent = 'Check your understanding';
+
+  const intro = document.createElement('p');
+  intro.className = 'text-sm text-muted';
+  intro.textContent = 'Pick one answer per question, then submit to see your score.';
+
+  card.append(badge, title, intro);
+
+  // Holds a reference to the correct answer index for each question,
+  // keyed by question index (qi).
+  const correctAnswers = [];
+
+  quiz.forEach((item, qi) => {
+    correctAnswers[qi] = item.answer;
+
+    const q = document.createElement('div');
+    q.className = 'quiz-q';
+    q.dataset.qi = String(qi);
+
+    const qText = document.createElement('p');
+    qText.textContent = (qi + 1) + '. ' + item.q;
+    q.append(qText);
+
+    item.options.forEach((opt, oi) => {
+      const label = document.createElement('label');
+      label.className = 'quiz-option';
+      label.dataset.qi = String(qi);
+      label.dataset.oi = String(oi);
+
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'q' + qi;
+      radio.value = String(oi);
+
+      label.append(radio, document.createTextNode(' ' + opt));
+      q.append(label);
+    });
+
+    card.append(q);
+  });
+
+  // Result banner (hidden until submit)
+  const result = document.createElement('div');
+  result.id = 'quiz-result';
+  result.className = 'quiz-result';
+  result.hidden = true;
+  card.append(result);
+
+  // Submit button
+  const actions = document.createElement('div');
+  actions.style.cssText = 'display:flex;gap:var(--space-2);margin-top:var(--space-4);align-items:center;flex-wrap:wrap;';
+
+  const submit = document.createElement('button');
+  submit.type = 'button';
+  submit.className = 'btn btn-primary btn-sm';
+  submit.textContent = 'Submit answers';
+
+  const reset = document.createElement('button');
+  reset.type = 'button';
+  reset.className = 'btn btn-ghost btn-sm';
+  reset.textContent = 'Try again';
+  reset.hidden = true;
+
+  function gradeQuiz() {
+    let score = 0;
+    let answered = 0;
+
+    quiz.forEach((item, qi) => {
+      const picked = card.querySelector('input[name="q' + qi + '"]:checked');
+      const qDiv = card.querySelector('.quiz-q[data-qi="' + qi + '"]');
+      // Clear previous marks
+      qDiv.querySelectorAll('.quiz-option').forEach((opt) => {
+        opt.classList.remove('is-correct', 'is-wrong');
+      });
+      const feedback = qDiv.querySelector('.quiz-feedback');
+      if (feedback) feedback.remove();
+
+      if (!picked) {
+        // Not answered — mark unanswered
+        return;
+      }
+      answered++;
+      const chosen = parseInt(picked.value, 10);
+      const correct = correctAnswers[qi];
+
+      // Highlight all options: correct=green, chosen-wrong=red
+      qDiv.querySelectorAll('.quiz-option').forEach((opt) => {
+        const oi = parseInt(opt.dataset.oi, 10);
+        if (oi === correct) opt.classList.add('is-correct');
+        else if (oi === chosen && chosen !== correct) opt.classList.add('is-wrong');
+      });
+
+      if (chosen === correct) score++;
+
+      // Small text feedback below the question
+      const fb = document.createElement('p');
+      fb.className = 'quiz-feedback text-sm';
+      fb.style.marginTop = '4px';
+      if (chosen === correct) {
+        fb.textContent = '✓ Correct!';
+        fb.style.color = 'var(--color-success)';
+      } else {
+        fb.textContent = '✗ Not quite — the correct answer is highlighted in green.';
+        fb.style.color = 'var(--color-danger)';
+      }
+      qDiv.append(fb);
+    });
+
+    // Show the score banner
+    result.hidden = false;
+    const total = quiz.length;
+    const pct = Math.round((score / total) * 100);
+
+    let tone = 'var(--color-danger)';
+    let emoji = '📖';
+    if (pct === 100) { tone = 'var(--color-success)'; emoji = '🏆'; }
+    else if (pct >= 60) { tone = 'var(--color-warning)'; emoji = '👍'; }
+
+    if (answered < total) {
+      result.className = 'quiz-result quiz-result--warn';
+      result.innerHTML = '<strong>' + emoji + ' You answered ' + answered + ' of ' + total +
+        ' questions.</strong><br><span class="text-sm">Pick an answer for every question before submitting.</span>';
+    } else {
+      result.className = pct === 100 ? 'quiz-result quiz-result--good'
+                     : pct >= 60  ? 'quiz-result quiz-result--warn'
+                                  : 'quiz-result quiz-result--bad';
+      result.innerHTML = '<strong>' + emoji + ' Your score: ' + score + ' / ' + total +
+        ' (' + pct + '%)</strong><br><span class="text-sm">' +
+        (pct === 100 ? 'Perfect! You nailed it.'
+         : pct >= 60  ? 'Nice work — review the questions you missed.'
+                      : 'Take another look at the lesson and try again.') +
+        '</span>';
+    }
+
+    submit.hidden = true;
+    reset.hidden = false;
+
+    // Scroll the result into view so the user sees feedback right away
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function resetQuiz() {
+    card.querySelectorAll('input[type=radio]').forEach((r) => { r.checked = false; });
+    card.querySelectorAll('.quiz-option').forEach((o) => {
+      o.classList.remove('is-correct', 'is-wrong');
+    });
+    card.querySelectorAll('.quiz-feedback').forEach((n) => n.remove());
+    result.hidden = true;
+    result.textContent = '';
+    submit.hidden = false;
+    reset.hidden = true;
+  }
+
+  submit.addEventListener('click', gradeQuiz);
+  reset.addEventListener('click', resetQuiz);
+
+  actions.append(submit, reset);
+  card.append(actions);
+  return card;
+}
+
+/* ---- 5) Prev/next nav ---- */
+function buildNavLink(lesson, direction) {
+  const a = document.createElement('a');
+  a.href = 'lesson.html?id=' + lesson.id;
+  a.className = direction;
+
+  const dir = document.createElement('span');
+  dir.className = 'dir';
+  dir.textContent = direction === 'prev' ? '← Previous' : 'Next →';
+
+  const ttl = document.createElement('span');
+  ttl.className = 'ttl';
+  ttl.textContent = lesson.title;
+
+  a.append(dir, ttl);
+  return a;
+}
+
+/* ---- 6) Small helper: show a status banner in the content area ---- */
+function showStatus(kind, html) {
+  const content = document.getElementById('lesson-content');
+  if (!content) return;
+  const banner = document.createElement('div');
+  banner.className = 'lesson-status lesson-status--' + kind;
+  banner.innerHTML = html;
+  content.innerHTML = '';
+  content.append(banner);
+}
+
+/* ---- 7) Fill the page with a lesson ---- */
+function renderLesson(lesson, allLessons) {
+  document.getElementById('breadcrumb-title').textContent = lesson.title;
+  document.getElementById('lesson-title').textContent = lesson.title;
+
+  // Tags
+  const tags = document.getElementById('lesson-tags');
+  tags.innerHTML = '';
+  [['badge-primary', lesson.difficulty], ['', lesson.duration], ['', lesson.module]]
+    .forEach(([cls, txt]) => {
+      if (!txt) return;
+      const b = document.createElement('span');
+      b.className = 'badge ' + cls;
+      b.textContent = txt;
+      tags.append(b);
+    });
+
+  // Byline (author initials + updated date)
+  const byline = document.getElementById('lesson-byline');
+  byline.innerHTML = '';
+  if (lesson.author) {
+    const avatar = document.createElement('span');
+    avatar.className = 'avatar';
+    avatar.textContent = lesson.author.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+    byline.append(avatar, document.createTextNode(' ' + lesson.author + (lesson.updated ? ' · Updated ' + lesson.updated : '')));
+  }
+
+  // Main content blocks
+  const content = document.getElementById('lesson-content');
+  content.innerHTML = '';
+  lesson.blocks.forEach((block) => content.append(buildBlock(block)));
+
+  // Quiz card (no Practice card — removed per user request)
+  content.append(buildQuiz(lesson.quiz));
+
+  // Key concepts sidebar
+  const list = document.getElementById('concept-list');
+  list.innerHTML = '';
+  if (lesson.concepts && lesson.concepts.length) {
+    lesson.concepts.forEach((c) => {
+      const li = document.createElement('li');
+      const tick = document.createElement('span');
+      tick.className = 'tick';
+      tick.textContent = '✓';
+      li.append(tick, document.createTextNode(' ' + c));
+      list.append(li);
+    });
+  } else {
+    const li = document.createElement('li');
+    li.className = 'text-muted text-sm';
+    li.textContent = 'No key concepts listed for this lesson.';
+    list.append(li);
+  }
+
+  // PDF card
+  const pdfName = document.getElementById('pdf-name');
+  const pdfMeta = document.getElementById('pdf-meta');
+  const pdfLink = document.getElementById('pdf-link');
+  if (lesson.pdf && lesson.pdf.name && lesson.pdfUrl) {
+    pdfName.textContent = lesson.pdf.name;
+    pdfMeta.textContent = [lesson.pdf.size, lesson.pdf.pages].filter(Boolean).join(' · ');
+    pdfLink.href = lesson.pdfUrl;
+    pdfLink.target = '_blank';
+    pdfLink.rel = 'noopener';
+    pdfLink.classList.remove('btn-disabled');
+    pdfLink.removeAttribute('aria-disabled');
+  } else {
+    pdfName.textContent = 'PDF coming soon';
+    pdfMeta.textContent = lesson.pdf && lesson.pdf.name ? '(upload not available yet)' : '';
+    pdfLink.href = '#';
+    pdfLink.removeAttribute('target');
+    pdfLink.classList.add('btn-disabled');
+    pdfLink.setAttribute('aria-disabled', 'true');
+  }
+
+  // Progress bar + prev/next nav
+  const index = allLessons.findIndex((l) => l.id === lesson.id);
+  const total = allLessons.length;
+  if (index >= 0 && total > 0) {
+    const percent = Math.round(((index + 1) / total) * 100);
+    document.getElementById('progress-label').textContent =
+      (lesson.module || '') + ' · Lesson ' + (index + 1) + ' of ' + total;
+    document.getElementById('progress-bar').style.width = percent + '%';
+
+    const nav = document.getElementById('lesson-nav');
+    nav.innerHTML = '';
+    const prev = allLessons[index - 1];
+    const next = allLessons[index + 1];
+    nav.append(prev ? buildNavLink(prev, 'prev') : document.createElement('span'));
+    nav.append(next ? buildNavLink(next, 'next') : document.createElement('span'));
+  } else {
+    document.getElementById('progress-label').textContent = lesson.module || '';
+    document.getElementById('progress-bar').style.width = '0%';
+    document.getElementById('lesson-nav').innerHTML = '';
+  }
+
+  document.title = lesson.title + ' — VisualLearn C#';
+}
+
+/* ---- 8) Boot: show loading, fetch, render, or show error ---- */
+async function loadLesson() {
+  const id = getLessonId();
+  const content = document.getElementById('lesson-content');
+
+  // Loading state
+  showStatus('loading',
+    '<strong style="display:block;margin-bottom:4px">Loading lesson…</strong>' +
+    '<span class="text-sm">Fetching from ' + (sb ? 'Supabase' : 'local data') + '.</span>'
+  );
+
+  try {
+    let lesson, allLessons;
+
+    if (sb) {
+      // Try Supabase first. If it fails (network down, etc.) fall through to local JSON.
+      try {
+        const { data, error } = await sb
+          .from('lessons')
+          .select('*')
+          .eq('id', id)
+          .eq('status', 'published')
+          .single();
+        if (error) throw error;
+
+        const { data: all, error: e2 } = await sb
+          .from('lessons')
+          .select('*')
+          .eq('status', 'published')
+          .order('id');
+        if (e2) throw e2;
+
+        allLessons = all.map(rowToLesson);
+        lesson = rowToLesson(data);
+      } catch (liveErr) {
+        console.warn('[lessons] Supabase fetch failed, falling back to local JSON:', liveErr);
+        const res = await fetch('data/lessons.json');
+        if (!res.ok) throw new Error('Failed to load local lessons.json');
+        const data = await res.json();
+        allLessons = data.lessons;
+        lesson = allLessons.find((l) => l.id === id) || allLessons[0];
+        showOfflineBanner();
+      }
+    } else {
+      // No Supabase configured at all — local JSON only.
+      const res = await fetch('data/lessons.json');
+      if (!res.ok) throw new Error('Failed to load lessons.json (status ' + res.status + ')');
+      const data = await res.json();
+      allLessons = data.lessons;
+      lesson = allLessons.find((l) => l.id === id) || allLessons[0];
+    }
+
+    if (!lesson) {
+      throw new Error('No lesson found with id "' + (id || '') + '".');
+    }
+
+    renderLesson(lesson, allLessons);
+  } catch (err) {
+    console.error('[lessons] load error:', err);
+    showStatus('error',
+      '<strong style="display:block;margin-bottom:4px">Could not load this lesson.</strong>' +
+      '<span class="text-sm">' + escapeHtml(err.message || String(err)) + '</span>' +
+      '<br><a href="index.html" class="btn btn-ghost btn-sm" style="margin-top:var(--space-3)">← Back to home</a>'
+    );
+  }
+}
+
+function showOfflineBanner() {
+  // A small dismissible banner at the top of the page saying we're using local data.
+  let banner = document.getElementById('offline-banner');
+  if (banner) return;
+  banner = document.createElement('div');
+  banner.id = 'offline-banner';
+  banner.className = 'offline-banner';
+  banner.innerHTML =
+    '⚠️ Could not reach Supabase — showing local lesson data. ' +
+    '<button type="button" class="link-btn" id="dismiss-offline">Dismiss</button>';
+  document.body.prepend(banner);
+  document.getElementById('dismiss-offline').addEventListener('click', () => banner.remove());
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+loadLesson();

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log in — VisualLearn C#</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=6.0.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css?v=6.0.0" />
+  <link rel="stylesheet" href="css/layout.css?v=6.0.0" />
+  <link rel="stylesheet" href="css/components.css?v=6.0.0" />
+</head>
+<body>
+
+  <div class="login-split">
+
+    <aside class="login-aside">
+      <a class="brand" href="index.html" style="color:#fff;text-decoration:none">
+        <span class="brand-mark">C#</span><span class="brand-text">VisualLearn</span>
+      </a>
+
+      <div>
+        <h2>Welcome back to your C# journey.</h2>
+        <p style="margin-top:var(--space-3);max-width:42ch">
+          Log in to track progress, download lesson PDFs, and (if you’re an instructor)
+          manage course content from the admin dashboard.
+        </p>
+
+        <div class="feature">
+          <div class="ico">📈</div>
+          <div><strong>Track your progress</strong><br /><span style="color:rgba(255,255,255,0.8)">Pick up right where you left off.</span></div>
+        </div>
+        <div class="feature">
+          <div class="ico">📄</div>
+          <div><strong>Offline notes</strong><br /><span style="color:rgba(255,255,255,0.8)">Download PDFs for every lesson.</span></div>
+        </div>
+        <div class="feature">
+          <div class="ico">🛠️</div>
+          <div><strong>Instructor tools</strong><br /><span style="color:rgba(255,255,255,0.8)">Admins get a full content dashboard.</span></div>
+        </div>
+      </div>
+
+      <p style="font-size:0.8125rem;color:rgba(255,255,255,0.7)">© 2026 VisualLearn C#</p>
+    </aside>
+
+    <main class="login-main">
+      <div class="login-card">
+        <h1 style="font-size:1.75rem;margin-bottom:var(--space-1)">Log in</h1>
+        <p style="margin-bottom:var(--space-5)">Enter your details to continue.</p>
+
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="you@university.edu" autocomplete="email" required />
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required />
+          </div>
+
+          <div class="field-row" style="margin-bottom:var(--space-4)">
+            <label class="checkbox"><input type="checkbox" name="remember" /> Remember me</label>
+            <a href="#" style="font-size:0.875rem">Forgot password?</a>
+          </div>
+
+          <div id="auth-msg" class="text-sm" style="margin-bottom:var(--space-3);min-height:1.2em"></div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="auth-submit">Log in</button>
+        </form>
+
+        <div class="divider">or</div>
+
+        <p class="text-center text-sm">
+          Don’t have an account? <a href="signup.html" style="font-weight:600">Create one</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js?v=6.0.0"></script>
+  <script src="js/auth.js?v=6.0.0"></script>
+  <script>
+  (function () {
+    const form = document.getElementById('login-form');
+    const msg = document.getElementById('auth-msg');
+    const submit = document.getElementById('auth-submit');
+
+    function setMsg(text, kind) {
+      msg.textContent = text || '';
+      msg.style.color = kind === 'error'   ? 'var(--color-danger)'
+                     : kind === 'success' ? 'var(--color-success)'
+                     : kind === 'warning' ? 'var(--color-warning)'
+                     : 'var(--color-text-muted)';
+    }
+
+    function diagnose() {
+      if (typeof supabase === 'undefined') {
+        return { kind: 'warning', text:
+          "Supabase didn't load. Open this page through a local server, not by double-clicking the file. " +
+          "Run:  python -m http.server 8000   then visit  http://localhost:8000/login.html" };
+      }
+      if (!supabaseConfigured()) {
+        return { kind: 'warning', text: 'Supabase not configured yet — fill in js/config.js first.' };
+      }
+      return null;
+    }
+    const d = diagnose();
+    if (d) setMsg(d.text, d.kind);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const diag = diagnose();
+      if (diag) { setMsg(diag.text, diag.kind); return; }
+      if (!sb) { setMsg('Backend not connected.', 'error'); return; }
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!email)    { setMsg('Enter your email.', 'error'); return; }
+      if (!password) { setMsg('Enter your password.', 'error'); return; }
+
+      submit.disabled = true;
+      setMsg('Signing in…');
+
+      try {
+        const { data, error } = await Auth.signIn(email, password);
+        console.log('[login] raw Supabase reply:', { data, error });
+
+        if (error) {
+          submit.disabled = false;
+          setMsg(error.message || String(error), 'error');
+          return;
+        }
+
+        const uid = data.user && data.user.id;
+        const role = uid ? (await Auth.getUserRole(uid) || 'student') : 'student';
+        setMsg('Success! Redirecting…', 'success');
+        window.location.href = role === 'admin' ? 'admin.html' : 'index.html';
+      } catch (err) {
+        console.error('[login] unexpected error:', err);
+        submit.disabled = false;
+        setMsg((err && err.message) || 'Something unexpected happened. Open F12 Console for details.', 'error');
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

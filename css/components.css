@@ -1,0 +1,523 @@
+/* =========================================================
+   components.css — reusable UI pieces
+   VisualLearn C#  ·  Phase 1 (static)
+   ---------------------------------------------------------
+   The "look" of buttons, cards, badges, forms, tabs,
+   tables, pagination, breadcrumbs, quiz cards, etc.
+   Layout/positioning of those pieces lives in layout.css.
+   ========================================================= */
+
+/* ===================== BUTTONS ===================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s, transform 0.05s;
+  white-space: nowrap;
+}
+.btn:hover { text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+
+.btn-primary { background: var(--color-primary); color: #fff; }
+.btn-primary:hover { background: var(--color-primary-dark); }
+
+.btn-ghost { background: transparent; color: var(--color-text); border-color: var(--color-border); }
+.btn-ghost:hover { background: var(--color-surface-alt); }
+
+.btn-outline { background: transparent; color: var(--color-primary); border-color: var(--color-primary); }
+.btn-outline:hover { background: var(--color-primary-light); }
+
+.btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8125rem; }
+.btn-block { width: 100%; }
+.btn-disabled, .btn[aria-disabled="true"] {
+  opacity: 0.5; pointer-events: none; cursor: not-allowed;
+}
+.file-input {
+  padding: var(--space-2);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  cursor: pointer;
+  width: 100%;
+}
+.file-input:hover { border-color: var(--color-primary); }
+
+/* ===================== CARDS ===================== */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+}
+.card-hover { transition: box-shadow 0.15s, transform 0.15s, border-color 0.15s; }
+.card-hover:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: var(--color-primary-light); }
+
+/* ===================== BADGES / TAGS ===================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+}
+.badge-primary { background: var(--color-primary-light); color: var(--color-primary-dark); }
+.badge-success { background: #d1fae5; color: #047857; }
+.badge-warning { background: #fef3c7; color: #b45309; }
+.badge-accent  { background: #e0f2fe; color: #0369a1; }
+
+/* ===================== BREADCRUMB ===================== */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  padding-block: var(--space-4) 0;
+}
+.breadcrumb a { color: var(--color-text-muted); }
+.breadcrumb a:hover { color: var(--color-primary); }
+.breadcrumb .sep { opacity: 0.5; }
+.breadcrumb .current { color: var(--color-text); font-weight: 500; }
+
+/* ===================== LESSON META ROW ===================== */
+.lesson-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+.lesson-meta .avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--color-primary-light); color: var(--color-primary-dark);
+  display: grid; place-items: center; font-weight: 700; font-size: 0.8125rem;
+}
+
+/* ===================== CODE BLOCK (with toolbar) ===================== */
+.code-block { border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); }
+.code-block .code-head {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #1e293b; color: #cbd5e1;
+  padding: 8px 14px; font-size: 0.8125rem; font-family: var(--font-mono);
+}
+.code-block .code-head .lang { color: #94a3b8; }
+.code-block pre { border-radius: 0; margin: 0; }
+.code-block .copy-btn {
+  background: none; border: 0; color: #cbd5e1;
+  cursor: pointer; font-family: inherit; font-size: 0.8125rem;
+}
+.code-block .copy-btn:hover { color: #fff; }
+
+/* Search box used on the Notes page */
+.search-input {
+  width: 260px; max-width: 100%;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+.search-input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-light); }
+
+/* ===================== KEY CONCEPTS SIDEBAR CARD ===================== */
+.concept-list li {
+  display: flex; gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.9375rem;
+}
+.concept-list li:last-child { border-bottom: 0; }
+.concept-list .tick { color: var(--color-success); flex: none; font-weight: 700; }
+
+/* ===================== RESOURCE / PDF CARD ===================== */
+.resource-card { display: flex; align-items: center; gap: var(--space-3); }
+.resource-card .file-ico {
+  width: 44px; height: 44px; border-radius: 10px; flex: none;
+  background: #fee2e2; color: #dc2626;
+  display: grid; place-items: center; font-weight: 800; font-size: 0.75rem;
+}
+
+/* ===================== PRACTICE / QUIZ CARDS ===================== */
+.exercise-card { border-left: 4px solid var(--color-accent); }
+.quiz-card { border-left: 4px solid var(--color-warning); }
+.quiz-q { margin-top: var(--space-4); }
+.quiz-q:first-of-type { margin-top: var(--space-3); }
+.quiz-q p { color: var(--color-text); font-weight: 600; margin-bottom: var(--space-2); }
+.quiz-option {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-2);
+  cursor: pointer;
+  font-size: 0.9375rem;
+}
+.quiz-option:hover { border-color: var(--color-primary); background: var(--color-primary-light); }
+
+/* ===================== PREV / NEXT NAV ===================== */
+.lesson-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-7);
+}
+.lesson-nav a {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+.lesson-nav a:hover { border-color: var(--color-primary); background: var(--color-primary-light); text-decoration: none; }
+.lesson-nav .dir { font-size: 0.75rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.lesson-nav .ttl { font-weight: 600; color: var(--color-text); }
+.lesson-nav .next { text-align: right; }
+
+/* ===================== FORMS (login + admin) ===================== */
+.field { margin-bottom: var(--space-4); }
+.field label { display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: var(--space-2); }
+.field input[type="email"],
+.field input[type="password"],
+.field input[type="text"],
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+.field-row { display: flex; align-items: center; justify-content: space-between; }
+.checkbox { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 0.9375rem; color: var(--color-text-muted); cursor: pointer; }
+
+/* Role toggle (segmented control) — DEPRECATED in favor of .role-cards below.
+   Kept for any legacy use; now fixed so radios remain fully clickable. */
+.segmented {
+  display: grid; grid-template-columns: 1fr 1fr;
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  gap: 4px;
+}
+.segmented label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.5rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  margin-bottom: 0;
+  position: relative;
+  user-select: none;
+}
+.segmented input {
+  /* Hide visually but keep keyboard/click accessible */
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.segmented label:has(input:checked) {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-primary-dark);
+}
+.segmented label:has(input:checked) span { color: var(--color-primary-dark); }
+
+/* Role picker (signup page) — large clickable cards */
+.role-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.role-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--space-4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  background: var(--color-surface);
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  margin: 0;
+}
+.role-card:hover { border-color: var(--color-primary-light); }
+.role-card input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.role-card:has(input:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  box-shadow: var(--shadow-sm);
+}
+.role-ico { font-size: 1.75rem; line-height: 1; }
+.role-title { font-weight: 700; font-size: 0.9375rem; color: var(--color-text); }
+.role-desc { font-size: 0.8125rem; color: var(--color-text-muted); }
+
+/* Social login buttons */
+.social-btn {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+.social-btn:hover { background: var(--color-surface-alt); }
+.social-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+
+.divider {
+  display: flex; align-items: center; gap: var(--space-3);
+  color: var(--color-text-muted); font-size: 0.8125rem;
+  margin-block: var(--space-4);
+}
+.divider::before, .divider::after { content: ""; height: 1px; background: var(--color-border); flex: 1; }
+
+/* ===================== TABS (admin) ===================== */
+.tabs { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--color-border); margin-bottom: var(--space-4); flex-wrap: wrap; }
+.tab {
+  padding: var(--space-3) var(--space-4);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  background: none; border-top: 0; border-left: 0; border-right: 0;
+}
+.tab:hover { color: var(--color-text); }
+.tab.active { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+
+/* ===================== TABLE (admin) ===================== */
+.table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.table th, .table td { text-align: left; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); }
+.table th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted); }
+.table tbody tr:hover { background: var(--color-surface-alt); }
+.table .row-actions { display: flex; gap: var(--space-2); }
+.icon-btn {
+  width: 32px; height: 32px; border-radius: 8px;
+  border: 1px solid var(--color-border); background: var(--color-surface);
+  display: grid; place-items: center; cursor: pointer; color: var(--color-text-muted);
+}
+.icon-btn:hover { color: var(--color-primary); border-color: var(--color-primary); }
+.icon-btn.danger:hover { color: var(--color-danger); border-color: var(--color-danger); }
+
+/* ===================== QUIZ STYLES ===================== */
+.quiz-option {
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.quiz-option.is-correct {
+  background: #d1fae5;       /* emerald-100 */
+  border-color: #10b981;     /* emerald-500 */
+  color: #065f46;            /* emerald-800 */
+}
+.quiz-option.is-wrong {
+  background: #fee2e2;       /* red-100 */
+  border-color: #ef4444;     /* red-500 */
+  color: #991b1b;            /* red-800 */
+}
+.quiz-option input:disabled { cursor: not-allowed; }
+
+.quiz-result {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  line-height: 1.5;
+}
+.quiz-result--good {
+  background: #ecfdf5; border-color: #10b981; color: #065f46;
+}
+.quiz-result--warn {
+  background: #fffbeb; border-color: #f59e0b; color: #92400e;
+}
+.quiz-result--bad {
+  background: #fef2f2; border-color: #ef4444; color: #991b1b;
+}
+
+/* ===================== LESSON STATUS BANNERS ===================== */
+.lesson-status {
+  padding: var(--space-5);
+  text-align: center;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-muted);
+}
+.lesson-status code {
+  background: var(--color-surface-alt);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+.lesson-status--loading { color: var(--color-text-muted); }
+.lesson-status--loading strong { color: var(--color-text); }
+.lesson-status--error {
+  border-color: var(--color-danger);
+  background: #fef2f2;
+  color: #991b1b;
+}
+.lesson-status--error strong { color: #991b1b; }
+
+/* Spinner for loading state */
+.lesson-status--loading::before {
+  content: '';
+  display: inline-block;
+  width: 18px; height: 18px;
+  margin-right: var(--space-2);
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  vertical-align: -4px;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===================== OFFLINE BANNER (top of page) ===================== */
+.offline-banner {
+  background: #fffbeb;
+  color: #92400e;
+  border-bottom: 1px solid #f59e0b;
+  padding: 8px var(--space-4);
+  text-align: center;
+  font-size: 0.875rem;
+}
+.offline-banner .link-btn {
+  background: none;
+  border: 0;
+  color: #92400e;
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 600;
+  margin-left: var(--space-2);
+}
+
+/* ===================== ADMIN LOADING STATES ===================== */
+.btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+.table-loading {
+  text-align: center;
+  padding: var(--space-8);
+  color: var(--color-text-muted);
+}
+.table-error {
+  text-align: center;
+  padding: var(--space-6);
+  color: var(--color-danger);
+  background: #fef2f2;
+  border-radius: var(--radius-sm);
+}
+.spinner-inline {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  vertical-align: -2px;
+  margin-right: 6px;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ===================== PAGINATION ===================== */
+.pagination { display: flex; gap: var(--space-2); justify-content: center; margin-top: var(--space-5); }
+.page-btn {
+  min-width: 36px; height: 36px; padding-inline: 8px;
+  border: 1px solid var(--color-border); border-radius: 8px;
+  background: var(--color-surface); cursor: pointer; font-weight: 600;
+}
+.page-btn:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.page-btn.active { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+.page-btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+
+/* ===================== STAT CARD (admin) ===================== */
+.stat-card .stat-label { font-size: 0.8125rem; color: var(--color-text-muted); font-weight: 600; }
+.stat-card .stat-value { font-size: 2rem; font-weight: 800; margin-block: 4px; }
+.stat-card .stat-trend { font-size: 0.8125rem; font-weight: 600; }
+.stat-trend.up { color: var(--color-success); }
+.stat-trend.down { color: var(--color-danger); }
+.stat-card .stat-ico {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: grid; place-items: center; float: right;
+  background: var(--color-primary-light); color: var(--color-primary);
+}
+
+/* When a session exists, hide the static login buttons;
+   auth.js fills #auth-area with the role chip + Log out. */
+body.is-authed .nav-actions > .btn { display: none !important; }
+#auth-area { display: inline-flex; align-items: center; gap: var(--space-2); }
+.auth-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px 4px 4px 0;
+}
+.auth-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#logout-btn { white-space: nowrap; }
+
+/* ---- Lesson editor modal (admin) ---- */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--space-4); z-index: 100;
+}
+.modal-overlay[hidden] { display: none; }
+.modal {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  width: 100%; max-width: 560px;
+  max-height: 90vh; overflow: auto;
+  box-shadow: var(--shadow-lg);
+}
+.modal textarea {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  resize: vertical;
+}

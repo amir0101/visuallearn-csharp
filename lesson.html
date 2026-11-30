@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson — VisualLearn C#</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=6.0.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css?v=6.0.0" />
+  <link rel="stylesheet" href="css/layout.css?v=6.0.0" />
+  <link rel="stylesheet" href="css/components.css?v=6.0.0" />
+</head>
+<body>
+
+  <!-- ============ HEADER / NAV ============ -->
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html" aria-label="VisualLearn C# home">
+        <span class="brand-mark">C#</span>
+        <span class="brand-text">VisualLearn</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      <div class="nav-menu">
+        <nav class="nav-links" aria-label="Primary">
+          <a href="index.html" class="nav-link">Home</a>
+          <a href="lesson.html?id=introduction-to-csharp" class="nav-link active">Lessons</a>
+          <a href="notes.html" class="nav-link">Notes</a>
+          <a href="admin.html" class="nav-link admin-only" hidden>Admin</a>
+        </nav>
+        <div class="nav-actions">
+          <span id="auth-area"></span>
+          <a href="login.html" class="btn btn-ghost">Log in</a>
+          <a href="signup.html" class="btn btn-primary">Get started</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ BREADCRUMB ============ -->
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a>
+      <span class="sep">/</span>
+      <a href="lesson.html?id=introduction-to-csharp">Lessons</a>
+      <span class="sep">/</span>
+      <!-- JS fills this with the current lesson's title -->
+      <span class="current" id="breadcrumb-title">Loading…</span>
+    </nav>
+  </div>
+
+  <main class="container">
+    <div class="lesson-layout">
+
+      <!-- ============ MAIN ARTICLE (filled by JS) ============ -->
+      <article class="lesson-main">
+        <header>
+          <!-- JS fills: difficulty/duration/module badges -->
+          <div class="lesson-meta" id="lesson-tags" style="margin-bottom:var(--space-3)"></div>
+          <!-- JS fills: lesson title -->
+          <h1 id="lesson-title">Loading…</h1>
+          <!-- JS fills: author + date -->
+          <div class="lesson-meta" id="lesson-byline" style="margin-top:var(--space-3)"></div>
+        </header>
+
+        <!-- JS injects the content blocks (paragraphs, headings, code),
+             then the practice card and quiz card, into this container. -->
+        <div id="lesson-content">
+          <p class="text-center text-muted">Loading lesson…</p>
+        </div>
+
+        <!-- JS fills prev / next navigation -->
+        <nav class="lesson-nav" id="lesson-nav" aria-label="Lesson pagination"></nav>
+      </article>
+
+      <!-- ============ SIDEBAR (filled by JS) ============ -->
+      <aside class="lesson-sidebar">
+
+        <!-- Key Concepts card -->
+        <div class="card">
+          <h4 style="margin-bottom:var(--space-2)">🔑 Key Concepts</h4>
+          <ul class="concept-list" id="concept-list"></ul>
+        </div>
+
+        <!-- Downloadable PDF card -->
+        <div class="card">
+          <h4 style="margin-bottom:var(--space-3)">📄 Lesson resources</h4>
+          <div class="resource-card">
+            <div class="file-ico">PDF</div>
+            <div>
+              <div style="font-weight:600" id="pdf-name"></div>
+              <div class="text-xs text-muted" id="pdf-meta"></div>
+            </div>
+          </div>
+          <a href="#" id="pdf-link" class="btn btn-outline btn-block btn-sm" style="margin-top:var(--space-3)">⬇ Download PDF</a>
+        </div>
+
+        <!-- Progress card -->
+        <div class="card">
+          <h4 style="margin-bottom:var(--space-2)">Your progress</h4>
+          <p class="text-sm" id="progress-label"></p>
+          <div style="height:8px;background:var(--color-surface-alt);border-radius:999px;margin-top:var(--space-2);overflow:hidden">
+            <div id="progress-bar" style="height:100%;width:0%;background:var(--color-primary);border-radius:999px"></div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand" href="index.html" style="margin-bottom:var(--space-3)">
+          <span class="brand-mark">C#</span><span class="brand-text">VisualLearn</span>
+        </a>
+        <p style="max-width:36ch">A visual learning platform for the C# / Visual Programming course.</p>
+      </div>
+      <div>
+        <h4>Learn</h4>
+        <a href="lesson.html?id=introduction-to-csharp">Lessons</a>
+        <a href="notes.html">Notes &amp; Resources</a>
+      </div>
+      <div>
+        <h4>Account</h4>
+        <a href="login.html">Log in</a>
+        <a href="admin.html" class="admin-only" hidden>Admin</a>
+      </div>
+      <div>
+        <h4>Course</h4>
+        <a href="#">Syllabus</a>
+        <a href="#">Support</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© 2026 VisualLearn C#. Built for the Visual Programming course.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js?v=6.0.0"></script>
+  <script src="js/auth.js?v=6.0.0"></script>
+  <script src="js/nav.js?v=6.0.0"></script>
+  <script src="js/lessons.js?v=6.0.0"></script>
+</body>
+</html>
