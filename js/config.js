@@ -13,12 +13,13 @@
    ========================================================= */
 
 const FIREBASE_CONFIG = {
-  apiKey: 'YOUR_FIREBASE_API_KEY',
-  authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-  projectId: 'YOUR_PROJECT_ID',
-  storageBucket: 'YOUR_PROJECT_ID.firebasestorage.app',
-  messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-  appId: 'YOUR_APP_ID',
+  apiKey: 'AIzaSyC5W3m1EqUcdZg_-TLqdMvpgCuHoPfdPGo',
+  authDomain: 'visuallearn-csharp.firebaseapp.com',
+  projectId: 'visuallearn-csharp',
+  storageBucket: 'visuallearn-csharp.firebasestorage.app',
+  messagingSenderId: '895477993740',
+  appId: '1:895477993740:web:81a0b18e31ca6f5c4f3929',
+  measurementId: 'G-L4VX94GQEV',
 };
 
 // Have the keys been filled in? (used to pick live mode vs fallback)
