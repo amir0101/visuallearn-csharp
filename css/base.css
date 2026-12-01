@@ -7,30 +7,30 @@
    Change a value here and it updates everywhere.
    ========================================================= */
 
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 /* ---- Design tokens (CSS variables) ---- */
 :root {
-  /* Color palette */
-  --color-bg:            #f8fafc;  /* page background (slate-50) */
-  --color-surface:       #ffffff;  /* cards / panels */
-  --color-surface-alt:   #f1f5f9;  /* subtle alt surface (slate-100) */
-  --color-text:          #0f172a;  /* primary text (slate-900) */
-  --color-text-muted:    #64748b;  /* secondary text (slate-500) */
-  --color-border:        #e2e8f0;  /* hairline borders (slate-200) */
+  /* Color palette — Forest Teal, Mint & Lime LMS theme */
+  --color-bg:            #f6fbf9;  /* soft mint-white page background */
+  --color-surface:       #ffffff;  /* crisp white cards / panels */
+  --color-surface-alt:   #e8f3f0;  /* soft mint alt surface */
+  --color-text:          #0e3b36;  /* deep forest teal primary text */
+  --color-text-muted:    #526b67;  /* muted sage-slate secondary text */
+  --color-border:        #d7e6e2;  /* hairline mint-grey borders */
 
-  --color-primary:       #4f46e5;  /* indigo-600 — main brand */
-  --color-primary-dark:  #4338ca;  /* indigo-700 — hover state */
-  --color-primary-light: #eef2ff;  /* indigo-50  — tinted backgrounds */
+  --color-primary:       #115e54;  /* rich forest teal — main brand */
+  --color-primary-dark:  #0e3b36;  /* deep forest teal — hover / dark sections */
+  --color-primary-light: #e6f4f1;  /* soft mint — tinted backgrounds */
 
-  --color-accent:        #0ea5e9;  /* sky-500   — secondary accent */
-  --color-success:       #10b981;  /* emerald-500 */
-  --color-warning:       #f59e0b;  /* amber-500 */
-  --color-danger:        #ef4444;  /* red-500 */
+  --color-accent:        #13796b;  /* medium teal — secondary accent */
+  --color-accent-lime:   #e2ea3b;  /* lime-yellow highlight */
+  --color-success:       #65a30d;  /* fresh lime-green */
+  --color-warning:       #f59e0b;  /* warm amber */
+  --color-danger:        #ef4444;  /* coral red */
 
-  /* Typography
-     Inter is loaded from Google Fonts in each HTML <head>.
-     The list after it is the fallback stack used if the
-     web font fails to load (e.g. offline preview). */
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-mono: 'Fira Code', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Spacing scale — everything is a multiple of 4px */
@@ -46,13 +46,13 @@
   /* Corner radii */
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-lg: 20px;
   --radius-full: 999px;
 
   /* Elevation (shadows) */
-  --shadow-sm: 0 1px 2px  rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+  --shadow-sm: 0 1px 3px  rgba(14, 59, 54, 0.06);
+  --shadow-md: 0 6px 16px rgba(14, 59, 54, 0.08);
+  --shadow-lg: 0 14px 36px rgba(14, 59, 54, 0.14);
 
   /* Layout constants */
   --container: 1200px;     /* max content width */
@@ -85,10 +85,10 @@ a:hover { text-decoration: underline; }
 ul, ol { list-style: none; padding: 0; }
 
 h1, h2, h3, h4, h5, h6 {
-  line-height: 1.2;
+  line-height: 1.18;
   font-weight: 700;
   color: var(--color-text);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
 }
 
 /* ---- Base typography helpers ---- */
@@ -110,8 +110,8 @@ p { color: var(--color-text-muted); }
 pre, code { font-family: var(--font-mono); }
 
 pre {
-  background: #0f172a;            /* dark slate editor background */
-  color: #e2e8f0;
+  background: #0e3b36;            /* deep forest teal editor background */
+  color: #e6f4f1;
   padding: var(--space-4);
   border-radius: var(--radius-md);
   overflow-x: auto;

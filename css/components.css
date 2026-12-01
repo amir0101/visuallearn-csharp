@@ -74,9 +74,9 @@
   color: var(--color-text-muted);
 }
 .badge-primary { background: var(--color-primary-light); color: var(--color-primary-dark); }
-.badge-success { background: #d1fae5; color: #047857; }
+.badge-success { background: #ecfccb; color: #3f6212; }
 .badge-warning { background: #fef3c7; color: #b45309; }
-.badge-accent  { background: #e0f2fe; color: #0369a1; }
+.badge-accent  { background: #e6f4f1; color: #0e3b36; }
 
 /* ===================== BREADCRUMB ===================== */
 .breadcrumb {
@@ -111,10 +111,10 @@
 .code-block { border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); }
 .code-block .code-head {
   display: flex; align-items: center; justify-content: space-between;
-  background: #1e293b; color: #cbd5e1;
+  background: #0a2c28; color: #c5ded9;
   padding: 8px 14px; font-size: 0.8125rem; font-family: var(--font-mono);
 }
-.code-block .code-head .lang { color: #94a3b8; }
+.code-block .code-head .lang { color: #8fb8b0; }
 .code-block pre { border-radius: 0; margin: 0; }
 .code-block .copy-btn {
   background: none; border: 0; color: #cbd5e1;
@@ -499,7 +499,7 @@ body.is-authed .nav-actions > .btn { display: none !important; }
 /* ---- Lesson editor modal (admin) ---- */
 .modal-overlay {
   position: fixed; inset: 0;
-  background: rgba(15, 23, 42, 0.5);
+  background: rgba(14, 59, 54, 0.5);
   display: flex; align-items: center; justify-content: center;
   padding: var(--space-4); z-index: 100;
 }

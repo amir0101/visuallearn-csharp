@@ -106,25 +106,29 @@
 
 /* ===================== FOOTER ===================== */
 .site-footer {
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
+  background: #0e3b36;
+  color: rgba(255, 255, 255, 0.8);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   margin-top: var(--space-8);
   padding-block: var(--space-7) var(--space-5);
 }
+.site-footer .brand-text { color: #ffffff; }
+.site-footer .brand-mark { background: var(--color-accent-lime); color: #0e3b36; }
+.site-footer p { color: rgba(255, 255, 255, 0.72); }
 .footer-grid {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1fr;
   gap: var(--space-6);
 }
-.footer-grid h4 { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted); margin-bottom: var(--space-3); }
-.footer-grid a { display: block; color: var(--color-text-muted); padding-block: 4px; }
-.footer-grid a:hover { color: var(--color-primary); }
+.footer-grid h4 { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.04em; color: #ffffff; margin-bottom: var(--space-3); }
+.footer-grid a { display: block; color: rgba(255, 255, 255, 0.75); padding-block: 4px; }
+.footer-grid a:hover { color: var(--color-accent-lime); text-decoration: none; }
 .footer-bottom {
   margin-top: var(--space-6);
   padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
   font-size: 0.875rem;
-  color: var(--color-text-muted);
+  color: rgba(255, 255, 255, 0.65);
 }
 
 /* ===================== HOME — HERO ===================== */
@@ -153,11 +157,12 @@
 
 /* Decorative code "poster" on the right of the hero */
 .hero-visual {
-  background: #0f172a;
+  background: #0e3b36;
+  border: 1px solid rgba(226, 234, 59, 0.22);
   border-radius: var(--radius-lg);
   padding: var(--space-5);
   box-shadow: var(--shadow-lg);
-  color: #e2e8f0;
+  color: #e6f4f1;
   font-family: var(--font-mono);
   font-size: 0.875rem;
   line-height: 1.8;
@@ -241,7 +246,7 @@
   min-height: calc(100vh - var(--nav-height));
 }
 .login-aside {
-  background: linear-gradient(135deg, var(--color-primary) 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #0e3b36 0%, #115e54 100%);
   color: #fff;
   padding: var(--space-8);
   display: flex;
