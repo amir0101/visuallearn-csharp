@@ -1,24 +1,26 @@
 /* =========================================================
-   admin.js — Phase 5: fully dynamic dashboard
+   admin.js — Dynamic admin dashboard (Cloud Firestore)
    ---------------------------------------------------------
    - Shows real counts (total / published / drafts / archived).
-   - Renders the lesson table from Supabase (no hardcoded rows).
-   - Tabs actually filter by status.
-   - PDF upload to Supabase Storage (bucket: lesson-pdfs) tied
-     to the lesson.
+   - Renders the lesson table from Cloud Firestore.
+   - Tabs filter by status.
+   - PDF links support Google Drive URLs or static repo paths
+     (e.g. assets/pdfs/Introduction to C#.pdf) — 100% Spark free tier.
+   - Includes one-click "Seed sample lessons" when Firestore is empty.
    ========================================================= */
 
 (function () {
   const tbody   = document.getElementById('lessons-tbody');
   const banner  = document.getElementById('admin-banner');
   const overlay = document.getElementById('lesson-modal');
+  const seedBtn = document.getElementById('seed-lessons');
 
-  // ---- If Supabase isn't configured, show a static warning and stop ----
-  if (!sb) {
+  // ---- If Firebase isn't configured, show a static warning and stop ----
+  if (!fbDb || !fbAuth) {
     if (banner) {
       banner.textContent =
-        'Supabase not configured — add your keys in js/config.js ' +
-        'and run sql/setup.sql to enable the live dashboard.';
+        'Firebase not configured — add your config in js/config.js ' +
+        'and deploy firestore.rules to enable the live dashboard.';
       banner.style.color = 'var(--color-warning)';
     }
     wireTabs();
@@ -31,6 +33,7 @@
 
   async function initDashboard() {
     document.getElementById('add-lesson').addEventListener('click', () => openModal(null));
+    if (seedBtn) seedBtn.addEventListener('click', seedSampleLessons);
     wireTabs();
     wireModal();
     await loadLessons();
@@ -43,12 +46,18 @@
       '<span class="spinner-inline"></span> Loading lessons…' +
       '</td></tr>';
     try {
-      const { data, error } = await sb.from('lessons').select('*').order('module,title');
-      if (error) throw error;
-      lessonsCache = data.map(rowToAdmin);
+      const snap = await fbDb.collection('lessons').get();
+      const rows = snap.docs
+        .map((doc) => Object.assign({ id: doc.id }, doc.data()))
+        .sort((a, b) =>
+          String(a.module || '').localeCompare(String(b.module || '')) ||
+          String(a.title || '').localeCompare(String(b.title || ''))
+        );
+      lessonsCache = rows.map(rowToAdmin);
       renderRows(lessonsCache);
       updateStats(lessonsCache);
-      setBanner('Connected to Supabase. ' + lessonsCache.length + ' lesson(s) in the database.', 'muted');
+      if (seedBtn) seedBtn.hidden = lessonsCache.length > 0;
+      setBanner('Connected to Firebase Firestore. ' + lessonsCache.length + ' lesson(s) in the database.', 'muted');
     } catch (err) {
       console.error('[admin] loadLessons error:', err);
       tbody.innerHTML =
@@ -56,8 +65,52 @@
         '<strong>Could not load lessons.</strong><br>' +
         '<span class="text-sm">' + escapeHtml(err.message || String(err)) + '</span>' +
         '</div></td></tr>';
-      setBanner('Could not reach Supabase — check your connection.', 'danger');
+      setBanner('Could not reach Firebase — check your config and Firestore rules.', 'danger');
       updateStats(null);
+    }
+  }
+
+  async function seedSampleLessons() {
+    if (!seedBtn) return;
+    seedBtn.disabled = true;
+    seedBtn.textContent = 'Seeding…';
+    try {
+      const res = await fetch('data/lessons.json');
+      if (!res.ok) throw new Error('Failed to read data/lessons.json');
+      const json = await res.json();
+      const lessons = Array.isArray(json.lessons) ? json.lessons : [];
+      const batch = fbDb.batch();
+
+      lessons.forEach((l) => {
+        const ref = fbDb.collection('lessons').doc(l.id);
+        batch.set(ref, {
+          id: l.id,
+          title: l.title || '',
+          module: l.module || '',
+          difficulty: l.difficulty || '',
+          duration: l.duration || '',
+          updated: l.updated || formatMonthYear(new Date()),
+          author: l.author || 'VisualLearn Team',
+          content: Array.isArray(l.blocks) ? l.blocks : (Array.isArray(l.content) ? l.content : []),
+          concepts: Array.isArray(l.concepts) ? l.concepts : [],
+          practice: l.practice || { text: '', cta: 'Open exercise →' },
+          quiz: Array.isArray(l.quiz) ? l.quiz : [],
+          pdf_name: (l.pdf && l.pdf.name) || l.pdf_name || null,
+          pdf_size: (l.pdf && l.pdf.size) || l.pdf_size || null,
+          pdf_pages: (l.pdf && l.pdf.pages) || l.pdf_pages || null,
+          pdf_url: (l.pdf && (l.pdf.url || l.pdf.path)) || l.pdf_url || l.pdf_path || null,
+          status: l.status || 'published',
+        }, { merge: true });
+      });
+
+      await batch.commit();
+      await loadLessons();
+    } catch (err) {
+      console.error('[admin] seed error:', err);
+      alert('Seed failed: ' + (err.message || err));
+    } finally {
+      seedBtn.disabled = false;
+      seedBtn.textContent = 'Seed sample lessons';
     }
   }
 
@@ -117,7 +170,7 @@
       pdf_name: row.pdf_name,
       pdf_size: row.pdf_size,
       pdf_pages: row.pdf_pages,
-      pdf_path: row.pdf_path,
+      pdf_url: row.pdf_url || row.pdf_path || null,
     };
   }
 
@@ -226,14 +279,17 @@
     document.getElementById('f-status').value     = row ? row.status : 'published';
     document.getElementById('f-content').value    = row ? JSON.stringify(row.content || [], null, 2) : '[]';
     document.getElementById('f-concepts').value   = row ? JSON.stringify(row.concepts || [], null, 2) : '[]';
+    document.getElementById('f-pdf-url').value    = row ? (row.pdf_url || '') : '';
+    document.getElementById('f-pdf-name').value   = row ? (row.pdf_name || '') : '';
+    document.getElementById('f-pdf-size').value   = row ? (row.pdf_size || '') : '';
     document.getElementById('modal-msg').textContent = '';
 
     const pdfCurrent = document.getElementById('f-pdf-current');
-    if (row && row.pdf_name) {
-      pdfCurrent.textContent = 'Current PDF: ' + row.pdf_name +
+    if (row && (row.pdf_url || row.pdf_name)) {
+      pdfCurrent.textContent = 'Current PDF: ' + (row.pdf_name || row.pdf_url) +
         (row.pdf_size ? ' (' + row.pdf_size + ')' : '');
     } else {
-      pdfCurrent.textContent = 'No PDF attached yet.';
+      pdfCurrent.textContent = 'Paste a Google Drive link or a repo path like assets/pdfs/lesson.pdf.';
     }
 
     overlay.hidden = false;
@@ -242,7 +298,16 @@
   function closeModal() {
     overlay.hidden = true;
     editingRow = null;
-    document.getElementById('f-pdf').value = '';
+  }
+
+  function inferPdfName(urlOrPath, title) {
+    if (!urlOrPath) return null;
+    try {
+      const clean = urlOrPath.split('?')[0].split('#')[0];
+      const last = clean.substring(clean.lastIndexOf('/') + 1);
+      if (last && /\.pdf$/i.test(last)) return decodeURIComponent(last);
+    } catch (_) { /* ignore */ }
+    return title ? (title + '.pdf') : 'Lesson Notes.pdf';
   }
 
   async function saveLesson(e) {
@@ -274,48 +339,24 @@
         throw new Error('Content and Concepts must be valid JSON: ' + (parseErr.message || 'parse error'));
       }
 
-      // ---- Optional PDF upload ----
-      const pdfInput = document.getElementById('f-pdf');
-      let pdf_name = editingRow ? editingRow.pdf_name : null;
-      let pdf_size = editingRow ? editingRow.pdf_size : null;
-      let pdf_pages = editingRow ? editingRow.pdf_pages : null;
-      let pdf_path = editingRow ? editingRow.pdf_path : null;
+      const pdf_url  = document.getElementById('f-pdf-url').value.trim() || null;
+      const pdfNameInput = document.getElementById('f-pdf-name').value.trim();
+      const pdfSizeInput = document.getElementById('f-pdf-size').value.trim();
 
-      if (pdfInput && pdfInput.files && pdfInput.files[0]) {
-        const file = pdfInput.files[0];
-        if (file.type !== 'application/pdf') {
-          throw new Error('Only PDF files are accepted.');
-        }
-        msg.textContent = 'Uploading PDF…';
-        const path = 'pdfs/' + id + '/' + file.name;
-        const { error: uploadErr } = await sb.storage
-          .from('lesson-pdfs')
-          .upload(path, file, { upsert: true, contentType: 'application/pdf' });
-        if (uploadErr) {
-          // If bucket doesn't exist yet, give a friendly message.
-          if (/bucket.*not found/i.test(uploadErr.message)) {
-            throw new Error('Storage bucket "lesson-pdfs" doesn\'t exist yet. Create it in Supabase → Storage → New bucket (public), then retry.');
-          }
-          throw uploadErr;
-        }
-        pdf_name = file.name;
-        pdf_size = humanSize(file.size);
-        pdf_pages = null; // we can't easily count PDF pages client-side; leave null
-        pdf_path = path;
-      }
+      const pdf_name  = pdf_url ? (pdfNameInput || inferPdfName(pdf_url, title)) : (pdfNameInput || null);
+      const pdf_size  = pdfSizeInput || (editingRow ? editingRow.pdf_size : null) || null;
+      const pdf_pages = editingRow ? editingRow.pdf_pages : null;
 
       const row = {
         id, title, module, difficulty, duration, author, status,
         content, concepts,
-        pdf_name, pdf_size, pdf_pages, pdf_path,
-        // Reset fields we don't expose in the editor on create
+        pdf_name, pdf_size, pdf_pages, pdf_url,
         practice: editingRow ? editingRow.practice : { text: '', cta: 'Open exercise →' },
         quiz: editingRow ? editingRow.quiz : [],
         updated: formatMonthYear(new Date()),
       };
 
-      const { error } = await sb.from('lessons').upsert(row);
-      if (error) throw error;
+      await fbDb.collection('lessons').doc(id).set(row, { merge: true });
 
       msg.style.color = 'var(--color-success)';
       msg.textContent = 'Saved.';
@@ -335,12 +376,7 @@
   async function deleteLesson(row) {
     if (!confirm('Delete "' + row.title + '"? This cannot be undone.')) return;
     try {
-      const { error } = await sb.from('lessons').delete().eq('id', row.id);
-      if (error) throw error;
-      // Also delete the PDF from storage if one exists (best effort)
-      if (row.pdf_path) {
-        try { await sb.storage.from('lesson-pdfs').remove([row.pdf_path]); } catch (_) { /* ignore */ }
-      }
+      await fbDb.collection('lessons').doc(row.id).delete();
       await loadLessons();
     } catch (err) {
       console.error('[admin] delete error:', err);
@@ -352,11 +388,6 @@
   function escapeHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
-  function humanSize(bytes) {
-    if (bytes < 1024) return bytes + ' B';
-    if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
-    return (bytes/1024/1024).toFixed(1) + ' MB';
   }
   function formatMonthYear(d) {
     return d.toLocaleString('en-US', { month: 'long', year: 'numeric' });

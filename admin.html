@@ -50,7 +50,10 @@
         <h1 style="font-size:1.75rem">Dashboard</h1>
         <p>Manage lessons, track engagement, and publish updates.</p>
       </div>
-      <button type="button" id="add-lesson" class="btn btn-primary">+ New lesson</button>
+      <div style="display:flex; gap:var(--space-2); align-items:center">
+        <button type="button" id="seed-lessons" class="btn btn-ghost" hidden>Seed sample lessons</button>
+        <button type="button" id="add-lesson" class="btn btn-primary">+ New lesson</button>
+      </div>
     </div>
 
     <p id="admin-banner" class="text-sm text-muted" style="margin-bottom:var(--space-4)"></p>
@@ -143,9 +146,13 @@
           </div>
           <div class="field"><label for="f-author">Author</label><input id="f-author" /></div>
           <div class="field">
-            <label>PDF (lesson notes)</label>
-            <input type="file" id="f-pdf" accept="application/pdf" />
+            <label for="f-pdf-url">PDF URL or path (Google Drive link or <code>assets/pdfs/...</code>)</label>
+            <input type="text" id="f-pdf-url" placeholder="https://drive.google.com/file/d/... or assets/pdfs/lesson.pdf" />
             <p class="text-xs text-muted" id="f-pdf-current" style="margin-top:4px"></p>
+          </div>
+          <div class="field-row" style="gap:var(--space-3)">
+            <div class="field" style="flex:1"><label for="f-pdf-name">PDF display name (optional)</label><input id="f-pdf-name" placeholder="Introduction to C#.pdf" /></div>
+            <div class="field" style="flex:1"><label for="f-pdf-size">PDF size (optional)</label><input id="f-pdf-size" placeholder="2.4 MB" /></div>
           </div>
           <div class="field">
             <label for="f-content">Content (JSON array of blocks)</label>
@@ -173,10 +180,12 @@
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/config.js?v=6.0.0"></script>
-  <script src="js/auth.js?v=6.0.0"></script>
-  <script src="js/nav.js?v=6.0.0"></script>
-  <script src="js/admin.js?v=6.0.0"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/config.js?v=7.0.0"></script>
+  <script src="js/auth.js?v=7.0.0"></script>
+  <script src="js/nav.js?v=7.0.0"></script>
+  <script src="js/admin.js?v=7.0.0"></script>
 </body>
 </html>

@@ -26,3 +26,8 @@ temp/
 
 # Private developer notes
 DEVELOPER_GUIDE.md
+
+# Firebase local CLI/emulator files
+.firebase/
+firebase-debug.log*
+firestore-debug.log*

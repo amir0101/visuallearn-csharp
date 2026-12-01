@@ -1,11 +1,11 @@
 /* =========================================================
-   notes.js — Phase 5: dynamic notes/resources page
+   notes.js — Dynamic notes/resources page (Firebase + JSON fallback)
    ---------------------------------------------------------
-   - Fetches published lessons from Supabase (falls back to
+   - Fetches published lessons from Cloud Firestore (falls back to
      data/lessons.json).
    - Groups them by module in the sidebar.
    - Renders a downloadable PDF card per lesson that has an
-     attached PDF (or a "No PDF yet" card otherwise).
+     attached PDF URL/path (or a "No PDF yet" card otherwise).
    - Live search filters cards by title/module.
    - Clicking a module in the sidebar filters to that module.
    ========================================================= */
@@ -22,19 +22,15 @@
   let allLessons = [];
   let activeModule = 'all';
 
-  // Helper to get a public download URL for a PDF path
-  function pdfUrl(pdfPath) {
-    if (!pdfPath) return null;
-    if (sb) {
-      try {
-        const { data } = sb.storage.from('lesson-pdfs').getPublicUrl(pdfPath);
-        if (data && data.publicUrl) return data.publicUrl;
-      } catch (e) { /* fall through */ }
-    }
-    return null;
+  // Helper to get a download URL for a PDF link or relative repo path
+  function pdfUrl(pdfPathOrUrl) {
+    if (!pdfPathOrUrl) return null;
+    const trimmed = String(pdfPathOrUrl).trim();
+    return trimmed || null;
   }
 
   function formatRow(row) {
+    const pdfRef = row.pdf_url || row.pdf_path || (row.pdf && (row.pdf.url || row.pdf.path)) || null;
     return {
       id: row.id,
       title: row.title,
@@ -43,11 +39,11 @@
       duration: row.duration,
       author: row.author,
       updated: row.updated,
-      pdf_name: row.pdf_name,
-      pdf_size: row.pdf_size,
-      pdf_pages: row.pdf_pages,
-      pdf_path: row.pdf_path,
-      pdf_url: pdfUrl(row.pdf_path),
+      pdf_name: row.pdf_name || (row.pdf && row.pdf.name) || null,
+      pdf_size: row.pdf_size || (row.pdf && row.pdf.size) || null,
+      pdf_pages: row.pdf_pages || (row.pdf && row.pdf.pages) || null,
+      pdf_path: pdfRef,
+      pdf_url: pdfUrl(pdfRef),
     };
   }
 
@@ -211,13 +207,24 @@
     showStatus('', '<span class="spinner-inline"></span> Loading resources…');
     try {
       let lessons;
-      if (sb) {
+      if (fbDb) {
         try {
-          const { data, error } = await sb.from('lessons').select('*').eq('status', 'published').order('module,title');
-          if (error) throw error;
-          lessons = data.map(formatRow);
+          const snap = await fbDb
+            .collection('lessons')
+            .where('status', '==', 'published')
+            .get();
+          if (snap.empty) {
+            throw new Error('No published lessons in Firestore yet.');
+          }
+          const rows = snap.docs
+            .map((doc) => Object.assign({ id: doc.id }, doc.data()))
+            .sort((a, b) =>
+              String(a.module || '').localeCompare(String(b.module || '')) ||
+              String(a.title || '').localeCompare(String(b.title || ''))
+            );
+          lessons = rows.map(formatRow);
         } catch (liveErr) {
-          console.warn('[notes] Supabase failed, falling back to local JSON:', liveErr);
+          console.warn('[notes] Firebase failed, falling back to local JSON:', liveErr);
           const res = await fetch('data/lessons.json');
           if (!res.ok) throw new Error('Failed to load local lessons.json');
           const json = await res.json();

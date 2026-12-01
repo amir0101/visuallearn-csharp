@@ -1,59 +1,87 @@
 /* =========================================================
-   auth.js — Phase 4: authentication + session UI
+   auth.js — Firebase authentication + session UI
    ---------------------------------------------------------
-   Uses the `sb` client created in config.js.
+   Uses `fbAuth` and `fbDb` created in config.js.
    Exposes window.Auth with: signUp, signIn, signOut,
    getUserRole, requireAdmin, initHeader.
    ========================================================= */
 
 (function () {
-  // Read the logged-in user's role from the profiles table.
+  // Wait for Firebase Auth to finish restoring the saved session.
+  function waitForAuthReady() {
+    if (!fbAuth) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      const unsubscribe = fbAuth.onAuthStateChanged((user) => {
+        unsubscribe();
+        resolve(user || null);
+      });
+    });
+  }
+
+  // Read the logged-in user's role from the Firestore `profiles` collection.
   async function getUserRole(userId) {
-    if (!sb || !userId) return null;
+    if (!fbDb || !userId) return null;
     try {
-      const { data, error } = await sb
-        .from('profiles')
-        .select('role')
-        .eq('id', userId)
-        .maybeSingle();
-      if (error || !data) return null;
-      return data.role;
+      const snap = await fbDb.collection('profiles').doc(userId).get();
+      if (!snap.exists) return null;
+      const data = snap.data();
+      return (data && data.role) || null;
     } catch (e) {
       console.warn('[auth] getUserRole failed:', e);
       return null;
     }
   }
 
-  // Sign up. The DB trigger forces role='student' server-side,
-  // but we send it in metadata anyway (useful for audits).
+  // Sign up. Firestore security rules enforce role='student' server-side.
   async function signUp(email, password, role, extraMeta) {
-    const metadata = Object.assign(
-      { role: role || 'student' },
-      extraMeta || {}
-    );
-    return sb.auth.signUp({
-      email,
-      password,
-      options: { data: metadata },
-    });
+    if (!fbAuth || !fbDb) {
+      return { data: { user: null }, error: new Error('Firebase is not configured.') };
+    }
+    try {
+      const cred = await fbAuth.createUserWithEmailAndPassword(email, password);
+      const user = cred.user;
+      const fullName = extraMeta && extraMeta.full_name ? String(extraMeta.full_name).trim() : '';
+
+      if (fullName && typeof user.updateProfile === 'function') {
+        await user.updateProfile({ displayName: fullName });
+      }
+
+      await fbDb.collection('profiles').doc(user.uid).set({
+        email: user.email || email,
+        full_name: fullName,
+        role: 'student',
+        created_at: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+
+      return { data: { user }, error: null };
+    } catch (error) {
+      return { data: { user: null }, error };
+    }
   }
 
   async function signIn(email, password) {
-    return sb.auth.signInWithPassword({ email, password });
+    if (!fbAuth) {
+      return { data: { user: null }, error: new Error('Firebase is not configured.') };
+    }
+    try {
+      const cred = await fbAuth.signInWithEmailAndPassword(email, password);
+      return { data: { user: cred.user }, error: null };
+    } catch (error) {
+      return { data: { user: null }, error };
+    }
   }
 
   async function signOut() {
-    if (sb) await sb.auth.signOut();
-    // Clear any local state and go home
+    if (fbAuth) await fbAuth.signOut();
     window.location.href = 'index.html';
   }
 
   // GATE: if the visitor isn't a logged-in admin, bounce to login.
   async function requireAdmin() {
-    if (!sb) { window.location.href = 'login.html'; return false; }
-    const { data: { user } } = await sb.auth.getUser();
+    if (!fbAuth || !fbDb) { window.location.href = 'login.html'; return false; }
+    const user = await waitForAuthReady();
     if (!user) { window.location.href = 'login.html'; return false; }
-    const role = await getUserRole(user.id);
+    const role = await getUserRole(user.uid);
     if (role !== 'admin') { window.location.href = 'login.html'; return false; }
     return true;
   }
@@ -61,30 +89,26 @@
   // Render the logged-in state into every page's header:
   // replaces the "Log in / Get started" buttons with
   // a role badge, the user's email/name, and a Log out button.
-  async function initHeader() {
+  async function initHeader(userOverride) {
     const area = document.getElementById('auth-area');
     if (!area) return;
-    if (!sb) return;
+    if (!fbAuth) return;
 
-    const { data: { user } } = await sb.auth.getUser();
-
-    // Admin links are hidden by default (hidden attribute in HTML);
-    // show them only if current user is admin.
+    const user = userOverride !== undefined ? userOverride : await waitForAuthReady();
     const adminLinks = document.querySelectorAll('.admin-only');
 
     if (!user) {
       area.innerHTML = '';
       document.body.classList.remove('is-authed');
-      adminLinks.forEach((a) => a.hidden = true);
+      adminLinks.forEach((a) => { a.hidden = true; });
       return;
     }
 
-    const role = await getUserRole(user.id) || 'student';
-    const meta = user.user_metadata || {};
-    const displayName = meta.full_name || meta.name || (user.email ? user.email.split('@')[0] : 'Account');
+    const role = (await getUserRole(user.uid)) || 'student';
+    const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Account');
 
     document.body.classList.add('is-authed');
-    adminLinks.forEach((a) => a.hidden = (role !== 'admin'));
+    adminLinks.forEach((a) => { a.hidden = (role !== 'admin'); });
 
     area.innerHTML =
       '<span class="auth-chip">' +
@@ -100,24 +124,20 @@
   }
 
   function escapeHtml(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
   }
 
   window.Auth = { signUp, signIn, signOut, getUserRole, requireAdmin, initHeader };
 
-  // Render the header as soon as the DOM is ready…
   function boot() {
-    initHeader();
-
-    // …and re-render whenever the auth session changes (login, logout,
-    // tab-refresh with a saved session, etc.). This also fixes the race
-    // where initHeader runs before the Supabase session is restored.
-    if (sb && sb.auth && typeof sb.auth.onAuthStateChange === 'function') {
-      sb.auth.onAuthStateChange(() => {
-        initHeader();
+    if (fbAuth && typeof fbAuth.onAuthStateChanged === 'function') {
+      fbAuth.onAuthStateChanged((user) => {
+        initHeader(user);
       });
+    } else {
+      initHeader(null);
     }
   }
 

@@ -1,82 +1,61 @@
-# Turning on the backend (Supabase) — Phase 4
+# Turning on the backend (Firebase — Spark Free Tier)
 
-The site works **without any setup** (it falls back to the local
-`data/lessons.json`). Follow these steps only when you want real
-login, role-gated admin, and a database-backed lesson list.
+Before you do these steps, the site still works — it loads sample lessons from
+`data/lessons.json`. Completing the steps below turns on real login, admin role
+gating, and live lesson creation/editing/deletion on Firebase's **Spark (free)**
+plan (no credit card required).
 
-## 1. Create a free Supabase project
-- Go to https://supabase.com and create a project.
-- This is *your* account/project — the code can't create one for you.
+## 1. Create a free Firebase project
+- Go to https://console.firebase.google.com and click **Add project**.
+- Give it a name (e.g. `visuallearn-csharp`) and finish creating it.
 
-## 2. Create the database
-- In your project, open **SQL Editor → New query**.
-- Paste the entire contents of `sql/setup.sql` and click **Run**.
-- Then paste the entire contents of `sql/fix-trigger.sql` and click **Run**
-  (this fixes a typo in the trigger function and backfills any existing users).
-- Then paste `sql/lockdown-admin.sql` and click **Run**
-  (this prevents visitors from signing themselves up as admins).
+## 2. Enable Email/Password Authentication
+- In the left sidebar: **Build → Authentication → Get started**.
+- Under **Sign-in method**, click **Email/Password**, enable it, and click **Save**.
+- Go to **Authentication → Settings → Authorized domains** and make sure
+  `localhost` is listed (and add your deployed domain later, e.g. `yourname.github.io`).
 
-These scripts create:
-- `profiles` (user → role) with RLS,
-- `lessons` (the lesson content) with RLS and all 7 seed lessons,
-- a **signup trigger** that automatically creates a profile row (always as
-  `student`) for every new user,
-- a `promote_to_admin(email)` SQL helper for granting admin rights.
+## 3. Create the Cloud Firestore database
+- In the left sidebar: **Build → Firestore Database → Create database**.
+- Pick **Start in production mode** and choose a region close to you.
+- Open the **Rules** tab, paste the entire contents of `firestore.rules` from this
+  repo, and click **Publish**.
 
-## 3. Configure Auth (local development)
-- Go to **Authentication → Providers → Email** and turn **"Confirm email"** OFF
-  while you're developing locally (you can turn it back on before deploying).
-- Go to **Authentication → URL Configuration**:
-  - Set **Site URL** to `http://localhost:8000`
-  - Add `http://localhost:8000/**` to **Redirect URLs**
-- Click Save.
+## 4. Paste your Firebase config into `js/config.js`
+- Go to **Project Settings** (gear icon) → **Your apps** → click the Web icon (`</>`).
+- Register an app nickname (e.g. `visuallearn-web`). You do not need to check
+  Firebase Hosting unless you want to host there.
+- Copy the `firebaseConfig` values into `js/config.js`:
+  - `apiKey`
+  - `authDomain`
+  - `projectId`
+  - `storageBucket`
+  - `messagingSenderId`
+  - `appId`
 
-## 4. (Optional) PDF storage
-- Open **Storage → New bucket**, name it `lesson-pdfs`, and make it **public**.
-- Upload your PDFs and set each lesson's `pdf_path` (e.g. `pdfs/intro.pdf`)
-  in the `lessons` table so the lesson page can link to it.
-
-## 5. Connect the keys
-- Open **Project Settings → API**.
-- Copy **Project URL** and the **anon public** key.
-- Paste them into `js/config.js`.
-- The anon key is safe to ship in frontend code — **RLS is what protects
-  your data**, not secrecy of the key.
-
-## 6. Run it
+## 5. Run the site via a local server
+(If you double-click the HTML files instead of using a server, Firebase and
+`fetch()` calls may fail.)
 ```bash
-cd visuallearn-csharp
-python3 -m http.server 8000
-# open http://localhost:8000/
+python -m http.server 8000
 ```
-(If you double-click the HTML files instead of using a server, Supabase calls
-will be blocked by the browser. Always use the local server.)
+Open http://localhost:8000/signup.html and create your account.
 
-## 7. Make yourself admin
-- Open **http://localhost:8000/signup.html** and create an account with your
-  own email. Everyone who signs up this way is a **student** (the signup page
-  doesn't even offer an admin option, and the database ignores the role even
-  if someone tampers with the HTML).
-- Back in Supabase **SQL Editor → New query**, paste and run:
-  ```sql
-  select public.promote_to_admin('your-email@example.com');
-  ```
-  (A ready-to-edit version of this is saved in `sql/promote-me.sql`.)
-- Log out and back in (or just go to login.html and sign in). You'll be sent
-  to the admin dashboard where you can add/edit/delete lessons.
+## 6. Promote yourself to Admin
+- In the Firebase Console, open **Firestore Database → Data**.
+- Open the `profiles` collection, click your user document (by UID), and change
+  the `role` field from `student` to `admin`.
+- Log in at http://localhost:8000/login.html — you will be redirected to
+  `admin.html`.
+- Click **Seed sample lessons** on the dashboard to import the starter lessons from
+  `data/lessons.json` into Firestore.
 
-### Making someone else an admin later
-You can run the same `select public.promote_to_admin('their-email@school.edu');`
-command at any time. Never give the role out from the signup page.
-
-## How the security works (important)
-- **Client redirect** (admin page bounces non-admins to login) is just UX.
-- The real protection is **RLS** in `sql/setup.sql`:
-  - `lessons`: anyone can **read**; only `profiles.role = 'admin'` can
-    **insert/update/delete**.
-  - `profiles`: a user can only see/edit **their own** row.
-  - The signup **trigger always sets role = 'student'** — the browser cannot
-    choose its role. Admin rights are only granted via a SQL function you run
-    yourself.
-  This means a student literally *cannot* write to your lessons through the
-  API, even if they open the browser console and start sending raw requests.
+## 7. Where to keep lesson PDFs (100% free)
+Because Firebase Storage on new projects requires the Blaze plan, `admin.html`
+uses a **PDF URL or path** field instead:
+- **Option A — Google Drive:** Upload the PDF to Google Drive, set sharing to
+  **"Anyone with the link" (Viewer)**, and paste the link into **PDF URL or path**.
+- **Option B — Inside this repo (`assets/pdfs/`):** Put your `.pdf` files in an
+  `assets/pdfs/` folder in the repository and enter `assets/pdfs/your-file.pdf`.
+  They will deploy automatically with your static site (GitHub Pages, Netlify,
+  Vercel, or Firebase Hosting).

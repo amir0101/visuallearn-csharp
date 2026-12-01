@@ -92,9 +92,11 @@
     </main>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/config.js?v=6.0.0"></script>
-  <script src="js/auth.js?v=6.0.0"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/config.js?v=7.0.0"></script>
+  <script src="js/auth.js?v=7.0.0"></script>
   <script>
   (function () {
     const form = document.getElementById('signup-form');
@@ -111,13 +113,13 @@
 
     // Diagnostics
     function diagnose() {
-      if (typeof supabase === 'undefined') {
+      if (typeof firebase === 'undefined') {
         return { kind: 'warning', text:
-          "Supabase didn't load. Open this page through a local server, not by double-clicking the file. " +
+          "Firebase didn't load. Open this page through a local server, not by double-clicking the file. " +
           "Run:  python -m http.server 8000   then visit  http://localhost:8000/signup.html" };
       }
-      if (!supabaseConfigured()) {
-        return { kind: 'warning', text: 'Supabase not configured yet — fill in js/config.js first.' };
+      if (!firebaseConfigured()) {
+        return { kind: 'warning', text: 'Firebase not configured yet — fill in js/config.js first.' };
       }
       return null;
     }
@@ -129,12 +131,12 @@
 
       const diag = diagnose();
       if (diag) { setMsg(diag.text, diag.kind); return; }
-      if (!sb) { setMsg('Backend not connected.', 'error'); return; }
+      if (!fbAuth || !fbDb) { setMsg('Backend not connected.', 'error'); return; }
 
       const fullName = document.getElementById('full-name').value.trim();
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
-      // Force student role on the client too (the DB trigger already forces it server-side).
+      // Force student role on the client too (Firestore rules also enforce it server-side).
       const role = 'student';
 
       if (!email) { setMsg('Enter your email.', 'error'); return; }
@@ -144,10 +146,7 @@
       setMsg('Creating your account…');
 
       try {
-        // signUp in auth.js passes {data:{role}} as user_metadata. The DB trigger
-        // ignores that and sets role='student' anyway — but sending it is harmless.
         const { data, error } = await Auth.signUp(email, password, role, { full_name: fullName });
-        console.log('[signup] raw Supabase reply:', { data, error });
 
         if (error) {
           submit.disabled = false;
@@ -155,17 +154,6 @@
           return;
         }
 
-        // Email confirmation enabled?
-        if (data && data.user && !data.session) {
-          setMsg('Account created! Check your email (and spam folder) to confirm your address, then log in from the login page.', 'success');
-          submit.disabled = false;
-          setTimeout(() => { window.location.href = 'login.html'; }, 5000);
-          return;
-        }
-
-        // Logged in immediately (email confirmations off).
-        // New accounts are always 'student' server-side, so we skip the role
-        // lookup (it may race with the trigger anyway) and go to the home page.
         setMsg('Account created! Redirecting…', 'success');
         window.location.href = 'index.html';
       } catch (err) {

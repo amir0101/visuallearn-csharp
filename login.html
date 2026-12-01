@@ -83,9 +83,11 @@
     </main>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/config.js?v=6.0.0"></script>
-  <script src="js/auth.js?v=6.0.0"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/config.js?v=7.0.0"></script>
+  <script src="js/auth.js?v=7.0.0"></script>
   <script>
   (function () {
     const form = document.getElementById('login-form');
@@ -101,13 +103,13 @@
     }
 
     function diagnose() {
-      if (typeof supabase === 'undefined') {
+      if (typeof firebase === 'undefined') {
         return { kind: 'warning', text:
-          "Supabase didn't load. Open this page through a local server, not by double-clicking the file. " +
+          "Firebase didn't load. Open this page through a local server, not by double-clicking the file. " +
           "Run:  python -m http.server 8000   then visit  http://localhost:8000/login.html" };
       }
-      if (!supabaseConfigured()) {
-        return { kind: 'warning', text: 'Supabase not configured yet — fill in js/config.js first.' };
+      if (!firebaseConfigured()) {
+        return { kind: 'warning', text: 'Firebase not configured yet — fill in js/config.js first.' };
       }
       return null;
     }
@@ -119,7 +121,7 @@
 
       const diag = diagnose();
       if (diag) { setMsg(diag.text, diag.kind); return; }
-      if (!sb) { setMsg('Backend not connected.', 'error'); return; }
+      if (!fbAuth || !fbDb) { setMsg('Backend not connected.', 'error'); return; }
 
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
@@ -132,7 +134,6 @@
 
       try {
         const { data, error } = await Auth.signIn(email, password);
-        console.log('[login] raw Supabase reply:', { data, error });
 
         if (error) {
           submit.disabled = false;
@@ -140,7 +141,7 @@
           return;
         }
 
-        const uid = data.user && data.user.id;
+        const uid = data.user && data.user.uid;
         const role = uid ? (await Auth.getUserRole(uid) || 'student') : 'student';
         setMsg('Success! Redirecting…', 'success');
         window.location.href = role === 'admin' ? 'admin.html' : 'index.html';

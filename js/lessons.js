@@ -1,12 +1,12 @@
 /* =========================================================
-   lessons.js — Phase 5: data-driven lesson rendering
+   lessons.js — Data-driven lesson rendering (Firebase + JSON fallback)
    ---------------------------------------------------------
    - Reads ?id= from the URL.
-   - Loads the lesson from Supabase if configured (sb is set),
+   - Loads the lesson from Cloud Firestore if configured (`fbDb` is set),
      otherwise falls back to data/lessons.json.
    - Shows a loading spinner while fetching.
    - Renders content, key concepts, PDF card, practice card,
-     prev/next nav, and an interactive quiz (Phase 5: real
+     prev/next nav, and an interactive quiz (real
      grading with green/red feedback + score).
    ========================================================= */
 
@@ -17,16 +17,14 @@ function getLessonId() {
 }
 
 /* ---- 2) Row → lesson shape ---- */
-function pdfPublicUrl(pdfPath) {
-  if (!pdfPath) return null;
-  if (!sb) return null;
-  try {
-    const { data } = sb.storage.from('lesson-pdfs').getPublicUrl(pdfPath);
-    return data && data.publicUrl ? data.publicUrl : null;
-  } catch (e) { return null; }
+function pdfPublicUrl(pdfPathOrUrl) {
+  if (!pdfPathOrUrl) return null;
+  const trimmed = String(pdfPathOrUrl).trim();
+  return trimmed || null;
 }
 
 function rowToLesson(row) {
+  const pdfRef = row.pdf_url || row.pdf_path || (row.pdf && (row.pdf.url || row.pdf.path)) || null;
   return {
     id: row.id,
     title: row.title,
@@ -35,12 +33,17 @@ function rowToLesson(row) {
     duration: row.duration,
     updated: row.updated,
     author: row.author,
-    blocks: Array.isArray(row.content) ? row.content : [],
+    blocks: Array.isArray(row.content) ? row.content : (Array.isArray(row.blocks) ? row.blocks : []),
     concepts: Array.isArray(row.concepts) ? row.concepts : [],
     practice: row.practice || { text: '', cta: 'Open exercise →' },
     quiz: Array.isArray(row.quiz) ? row.quiz : [],
-    pdf: { name: row.pdf_name, size: row.pdf_size, pages: row.pdf_pages, path: row.pdf_path },
-    pdfUrl: pdfPublicUrl(row.pdf_path),
+    pdf: {
+      name: row.pdf_name || (row.pdf && row.pdf.name) || null,
+      size: row.pdf_size || (row.pdf && row.pdf.size) || null,
+      pages: row.pdf_pages || (row.pdf && row.pdf.pages) || null,
+      path: pdfRef,
+    },
+    pdfUrl: pdfPublicUrl(pdfRef),
   };
 }
 
@@ -413,34 +416,32 @@ async function loadLesson() {
   // Loading state
   showStatus('loading',
     '<strong style="display:block;margin-bottom:4px">Loading lesson…</strong>' +
-    '<span class="text-sm">Fetching from ' + (sb ? 'Supabase' : 'local data') + '.</span>'
+    '<span class="text-sm">Fetching from ' + (fbDb ? 'Firebase' : 'local data') + '.</span>'
   );
 
   try {
     let lesson, allLessons;
 
-    if (sb) {
-      // Try Supabase first. If it fails (network down, etc.) fall through to local JSON.
+    if (fbDb) {
+      // Try Firestore first. If it fails or is empty, fall through to local JSON.
       try {
-        const { data, error } = await sb
-          .from('lessons')
-          .select('*')
-          .eq('id', id)
-          .eq('status', 'published')
-          .single();
-        if (error) throw error;
+        const allSnap = await fbDb
+          .collection('lessons')
+          .where('status', '==', 'published')
+          .get();
 
-        const { data: all, error: e2 } = await sb
-          .from('lessons')
-          .select('*')
-          .eq('status', 'published')
-          .order('id');
-        if (e2) throw e2;
+        if (allSnap.empty) {
+          throw new Error('No published lessons in Firestore yet.');
+        }
+
+        const all = allSnap.docs
+          .map((doc) => Object.assign({ id: doc.id }, doc.data()))
+          .sort((a, b) => String(a.id).localeCompare(String(b.id)));
 
         allLessons = all.map(rowToLesson);
-        lesson = rowToLesson(data);
+        lesson = (id ? allLessons.find((l) => l.id === id) : null) || allLessons[0];
       } catch (liveErr) {
-        console.warn('[lessons] Supabase fetch failed, falling back to local JSON:', liveErr);
+        console.warn('[lessons] Firebase fetch failed, falling back to local JSON:', liveErr);
         const res = await fetch('data/lessons.json');
         if (!res.ok) throw new Error('Failed to load local lessons.json');
         const data = await res.json();
@@ -449,7 +450,7 @@ async function loadLesson() {
         showOfflineBanner();
       }
     } else {
-      // No Supabase configured at all — local JSON only.
+      // No Firebase configured at all — local JSON only.
       const res = await fetch('data/lessons.json');
       if (!res.ok) throw new Error('Failed to load lessons.json (status ' + res.status + ')');
       const data = await res.json();
@@ -480,7 +481,7 @@ function showOfflineBanner() {
   banner.id = 'offline-banner';
   banner.className = 'offline-banner';
   banner.innerHTML =
-    '⚠️ Could not reach Supabase — showing local lesson data. ' +
+    '⚠️ Could not reach Firebase — showing local lesson data. ' +
     '<button type="button" class="link-btn" id="dismiss-offline">Dismiss</button>';
   document.body.prepend(banner);
   document.getElementById('dismiss-offline').addEventListener('click', () => banner.remove());
