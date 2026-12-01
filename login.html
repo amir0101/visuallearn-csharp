@@ -65,8 +65,8 @@
           </div>
 
           <div class="field-row" style="margin-bottom:var(--space-4)">
-            <label class="checkbox"><input type="checkbox" name="remember" /> Remember me</label>
-            <a href="#" style="font-size:0.875rem">Forgot password?</a>
+            <label class="checkbox"><input type="checkbox" id="remember" name="remember" checked /> Remember me</label>
+            <a href="#" id="forgot-password" style="font-size:0.875rem">Forgot password?</a>
           </div>
 
           <div id="auth-msg" class="text-sm" style="margin-bottom:var(--space-3);min-height:1.2em"></div>
@@ -93,6 +93,7 @@
     const form = document.getElementById('login-form');
     const msg = document.getElementById('auth-msg');
     const submit = document.getElementById('auth-submit');
+    const forgotLink = document.getElementById('forgot-password');
 
     function setMsg(text, kind) {
       msg.textContent = text || '';
@@ -116,6 +117,27 @@
     const d = diagnose();
     if (d) setMsg(d.text, d.kind);
 
+    if (forgotLink) {
+      forgotLink.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const diag = diagnose();
+        if (diag) { setMsg(diag.text, diag.kind); return; }
+        const email = document.getElementById('email').value.trim();
+        if (!email) {
+          setMsg('Enter your email above first, then click "Forgot password?".', 'error');
+          document.getElementById('email').focus();
+          return;
+        }
+        setMsg('Sending password reset email…');
+        const { error } = await Auth.resetPassword(email);
+        if (error) {
+          setMsg(error.message || String(error), 'error');
+        } else {
+          setMsg('Password reset email sent! Check your inbox (and spam folder).', 'success');
+        }
+      });
+    }
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
@@ -125,6 +147,7 @@
 
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
+      const remember = document.getElementById('remember').checked;
 
       if (!email)    { setMsg('Enter your email.', 'error'); return; }
       if (!password) { setMsg('Enter your password.', 'error'); return; }
@@ -133,7 +156,7 @@
       setMsg('Signing in…');
 
       try {
-        const { data, error } = await Auth.signIn(email, password);
+        const { data, error } = await Auth.signIn(email, password, remember);
 
         if (error) {
           submit.disabled = false;

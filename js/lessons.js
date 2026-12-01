@@ -183,8 +183,25 @@ function buildQuiz(quiz) {
   reset.hidden = true;
 
   function gradeQuiz() {
-    let score = 0;
+    const total = quiz.length;
     let answered = 0;
+
+    quiz.forEach((item, qi) => {
+      if (card.querySelector('input[name="q' + qi + '"]:checked')) answered++;
+    });
+
+    if (answered < total) {
+      result.hidden = false;
+      result.className = 'quiz-result quiz-result--warn';
+      result.innerHTML = '<strong>📖 You answered ' + answered + ' of ' + total +
+        ' questions.</strong><br><span class="text-sm">Pick an answer for every question before submitting.</span>';
+      submit.hidden = false;
+      reset.hidden = true;
+      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+
+    let score = 0;
 
     quiz.forEach((item, qi) => {
       const picked = card.querySelector('input[name="q' + qi + '"]:checked');
@@ -196,11 +213,6 @@ function buildQuiz(quiz) {
       const feedback = qDiv.querySelector('.quiz-feedback');
       if (feedback) feedback.remove();
 
-      if (!picked) {
-        // Not answered — mark unanswered
-        return;
-      }
-      answered++;
       const chosen = parseInt(picked.value, 10);
       const correct = correctAnswers[qi];
 
@@ -229,29 +241,21 @@ function buildQuiz(quiz) {
 
     // Show the score banner
     result.hidden = false;
-    const total = quiz.length;
     const pct = Math.round((score / total) * 100);
 
-    let tone = 'var(--color-danger)';
     let emoji = '📖';
-    if (pct === 100) { tone = 'var(--color-success)'; emoji = '🏆'; }
-    else if (pct >= 60) { tone = 'var(--color-warning)'; emoji = '👍'; }
+    if (pct === 100) emoji = '🏆';
+    else if (pct >= 60) emoji = '👍';
 
-    if (answered < total) {
-      result.className = 'quiz-result quiz-result--warn';
-      result.innerHTML = '<strong>' + emoji + ' You answered ' + answered + ' of ' + total +
-        ' questions.</strong><br><span class="text-sm">Pick an answer for every question before submitting.</span>';
-    } else {
-      result.className = pct === 100 ? 'quiz-result quiz-result--good'
-                     : pct >= 60  ? 'quiz-result quiz-result--warn'
-                                  : 'quiz-result quiz-result--bad';
-      result.innerHTML = '<strong>' + emoji + ' Your score: ' + score + ' / ' + total +
-        ' (' + pct + '%)</strong><br><span class="text-sm">' +
-        (pct === 100 ? 'Perfect! You nailed it.'
-         : pct >= 60  ? 'Nice work — review the questions you missed.'
-                      : 'Take another look at the lesson and try again.') +
-        '</span>';
-    }
+    result.className = pct === 100 ? 'quiz-result quiz-result--good'
+                   : pct >= 60  ? 'quiz-result quiz-result--warn'
+                                : 'quiz-result quiz-result--bad';
+    result.innerHTML = '<strong>' + emoji + ' Your score: ' + score + ' / ' + total +
+      ' (' + pct + '%)</strong><br><span class="text-sm">' +
+      (pct === 100 ? 'Perfect! You nailed it.'
+       : pct >= 60  ? 'Nice work — review the questions you missed.'
+                    : 'Take another look at the lesson and try again.') +
+      '</span>';
 
     submit.hidden = true;
     reset.hidden = false;
@@ -375,6 +379,7 @@ function renderLesson(lesson, allLessons) {
     pdfLink.rel = 'noopener';
     pdfLink.classList.remove('btn-disabled');
     pdfLink.removeAttribute('aria-disabled');
+    pdfLink.onclick = null;
   } else {
     pdfName.textContent = 'PDF coming soon';
     pdfMeta.textContent = lesson.pdf && lesson.pdf.name ? '(upload not available yet)' : '';
@@ -382,6 +387,7 @@ function renderLesson(lesson, allLessons) {
     pdfLink.removeAttribute('target');
     pdfLink.classList.add('btn-disabled');
     pdfLink.setAttribute('aria-disabled', 'true');
+    pdfLink.onclick = (e) => e.preventDefault();
   }
 
   // Progress bar + prev/next nav

@@ -10,13 +10,15 @@
    ========================================================= */
 
 (function () {
-  const tbody   = document.getElementById('lessons-tbody');
-  const banner  = document.getElementById('admin-banner');
-  const overlay = document.getElementById('lesson-modal');
-  const seedBtn = document.getElementById('seed-lessons');
+  const tbody     = document.getElementById('lessons-tbody');
+  const banner    = document.getElementById('admin-banner');
+  const overlay   = document.getElementById('lesson-modal');
+  const seedBtn   = document.getElementById('seed-lessons');
+  const adminMain = document.getElementById('admin-main');
 
   // ---- If Firebase isn't configured, show a static warning and stop ----
   if (!fbDb || !fbAuth) {
+    if (adminMain) adminMain.hidden = false;
     if (banner) {
       banner.textContent =
         'Firebase not configured — add your config in js/config.js ' +
@@ -27,7 +29,12 @@
     return;
   }
 
-  Auth.requireAdmin().then((ok) => { if (ok) initDashboard(); });
+  Auth.requireAdmin().then((ok) => {
+    if (ok) {
+      if (adminMain) adminMain.hidden = false;
+      initDashboard();
+    }
+  });
 
   let lessonsCache = [];
 
@@ -279,6 +286,7 @@
     document.getElementById('f-status').value     = row ? row.status : 'published';
     document.getElementById('f-content').value    = row ? JSON.stringify(row.content || [], null, 2) : '[]';
     document.getElementById('f-concepts').value   = row ? JSON.stringify(row.concepts || [], null, 2) : '[]';
+    document.getElementById('f-quiz').value       = row ? JSON.stringify(row.quiz || [], null, 2) : '[]';
     document.getElementById('f-pdf-url').value    = row ? (row.pdf_url || '') : '';
     document.getElementById('f-pdf-name').value   = row ? (row.pdf_name || '') : '';
     document.getElementById('f-pdf-size').value   = row ? (row.pdf_size || '') : '';
@@ -331,12 +339,13 @@
       if (!id)    throw new Error('ID is required.');
       if (!title) throw new Error('Title is required.');
 
-      let content, concepts;
+      let content, concepts, quiz;
       try {
         content  = JSON.parse(document.getElementById('f-content').value || '[]');
         concepts = JSON.parse(document.getElementById('f-concepts').value || '[]');
+        quiz     = JSON.parse(document.getElementById('f-quiz').value || '[]');
       } catch (parseErr) {
-        throw new Error('Content and Concepts must be valid JSON: ' + (parseErr.message || 'parse error'));
+        throw new Error('Content, Concepts, and Quiz must be valid JSON: ' + (parseErr.message || 'parse error'));
       }
 
       const pdf_url  = document.getElementById('f-pdf-url').value.trim() || null;
@@ -352,7 +361,7 @@
         content, concepts,
         pdf_name, pdf_size, pdf_pages, pdf_url,
         practice: editingRow ? editingRow.practice : { text: '', cta: 'Open exercise →' },
-        quiz: editingRow ? editingRow.quiz : [],
+        quiz,
         updated: formatMonthYear(new Date()),
       };
 

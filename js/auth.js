@@ -59,15 +59,33 @@
     }
   }
 
-  async function signIn(email, password) {
+  async function signIn(email, password, remember) {
     if (!fbAuth) {
       return { data: { user: null }, error: new Error('Firebase is not configured.') };
     }
     try {
+      if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
+        const persistence = remember === false
+          ? firebase.auth.Auth.Persistence.SESSION
+          : firebase.auth.Auth.Persistence.LOCAL;
+        await fbAuth.setPersistence(persistence);
+      }
       const cred = await fbAuth.signInWithEmailAndPassword(email, password);
       return { data: { user: cred.user }, error: null };
     } catch (error) {
       return { data: { user: null }, error };
+    }
+  }
+
+  async function resetPassword(email) {
+    if (!fbAuth) {
+      return { error: new Error('Firebase is not configured.') };
+    }
+    try {
+      await fbAuth.sendPasswordResetEmail(email);
+      return { error: null };
+    } catch (error) {
+      return { error };
     }
   }
 
@@ -129,7 +147,7 @@
     }[c]));
   }
 
-  window.Auth = { signUp, signIn, signOut, getUserRole, requireAdmin, initHeader };
+  window.Auth = { signUp, signIn, signOut, resetPassword, getUserRole, requireAdmin, initHeader };
 
   function boot() {
     if (fbAuth && typeof fbAuth.onAuthStateChanged === 'function') {

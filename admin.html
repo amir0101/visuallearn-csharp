@@ -40,10 +40,8 @@
     </div>
   </header>
 
-  <!-- NOTE: In Phase 4 this page will be GATED so only logged-in
-       admins can see it. For now it is shown statically. -->
-
-  <main class="container admin-layout">
+  <!-- Gated by Auth.requireAdmin() in js/admin.js; hidden until verified -->
+  <main class="container admin-layout" id="admin-main" hidden>
 
     <div class="admin-top">
       <div>
@@ -162,7 +160,11 @@
             <label for="f-concepts">Concepts (JSON array)</label>
             <textarea id="f-concepts" rows="2"></textarea>
           </div>
-          <p class="text-xs text-muted">Format: [{"type":"paragraph","text":"..."}, {"type":"heading","text":"..."}, {"type":"code","lang":"Program.cs","code":"..."}]</p>
+          <div class="field">
+            <label for="f-quiz">Quiz (JSON array)</label>
+            <textarea id="f-quiz" rows="3" placeholder='[{"q":"Question?","options":["A","B","C"],"answer":1}]'></textarea>
+          </div>
+          <p class="text-xs text-muted">Content format: [{"type":"paragraph","text":"..."}, {"type":"heading","text":"..."}, {"type":"code","lang":"Program.cs","code":"..."}]</p>
           <p id="modal-msg" class="text-sm"></p>
           <div class="field-row" style="justify-content:flex-end; gap:var(--space-2); margin-top:var(--space-4)">
             <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
@@ -176,7 +178,7 @@
   <!-- ============ FOOTER ============ -->
   <footer class="site-footer">
     <div class="container footer-bottom" style="border:0;margin-top:0">
-      <p>© 2026 VisualLearn C#. Admin dashboard — Phase 1 static preview.</p>
+      <p>© 2026 VisualLearn C#. Admin dashboard.</p>
     </div>
   </footer>
 
