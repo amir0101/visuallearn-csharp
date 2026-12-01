@@ -89,7 +89,41 @@
     }
   }
 
+  const AUTH_CACHE_KEY = 'vl_auth_cache';
+
+  function readAuthCache() {
+    try {
+      const raw = localStorage.getItem(AUTH_CACHE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) { return null; }
+  }
+
+  function writeAuthCache(data) {
+    try {
+      if (data) localStorage.setItem(AUTH_CACHE_KEY, JSON.stringify(data));
+      else localStorage.removeItem(AUTH_CACHE_KEY);
+    } catch (_) { /* ignore storage errors */ }
+  }
+
+  function renderAuthChip(area, adminLinks, role, displayName, email) {
+    document.body.classList.add('is-authed');
+    adminLinks.forEach((a) => { a.hidden = (role !== 'admin'); });
+
+    area.innerHTML =
+      '<span class="auth-chip">' +
+        '<span class="badge ' + (role === 'admin' ? 'badge-primary' : '') + '">' +
+          (role === 'admin' ? '🛡️ Admin' : '🎓 Student') +
+        '</span>' +
+        '<span class="auth-name" title="' + escapeHtml(email || '') + '">' + escapeHtml(displayName) + '</span>' +
+        '<button type="button" class="btn btn-ghost btn-sm" id="logout-btn" title="Log out">Log out</button>' +
+      '</span>';
+
+    const btn = document.getElementById('logout-btn');
+    if (btn) btn.addEventListener('click', signOut);
+  }
+
   async function signOut() {
+    writeAuthCache(null);
     if (fbAuth) await fbAuth.signOut();
     window.location.href = 'index.html';
   }
@@ -116,6 +150,7 @@
     const adminLinks = document.querySelectorAll('.admin-only');
 
     if (!user) {
+      writeAuthCache(null);
       area.innerHTML = '';
       document.body.classList.remove('is-authed');
       adminLinks.forEach((a) => { a.hidden = true; });
@@ -124,21 +159,10 @@
 
     const role = (await getUserRole(user.uid)) || 'student';
     const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Account');
+    const email = user.email || '';
 
-    document.body.classList.add('is-authed');
-    adminLinks.forEach((a) => { a.hidden = (role !== 'admin'); });
-
-    area.innerHTML =
-      '<span class="auth-chip">' +
-        '<span class="badge ' + (role === 'admin' ? 'badge-primary' : '') + '">' +
-          (role === 'admin' ? '🛡️ Admin' : '🎓 Student') +
-        '</span>' +
-        '<span class="auth-name" title="' + escapeHtml(user.email || '') + '">' + escapeHtml(displayName) + '</span>' +
-        '<button type="button" class="btn btn-ghost btn-sm" id="logout-btn" title="Log out">Log out</button>' +
-      '</span>';
-
-    const btn = document.getElementById('logout-btn');
-    if (btn) btn.addEventListener('click', signOut);
+    writeAuthCache({ role, displayName, email });
+    renderAuthChip(area, adminLinks, role, displayName, email);
   }
 
   function escapeHtml(s) {
@@ -150,6 +174,14 @@
   window.Auth = { signUp, signIn, signOut, resetPassword, getUserRole, requireAdmin, initHeader };
 
   function boot() {
+    // Render cached auth chip immediately so there is no navbar flicker while Firebase restores session.
+    const cached = readAuthCache();
+    const area = document.getElementById('auth-area');
+    if (cached && area && fbAuth) {
+      const adminLinks = document.querySelectorAll('.admin-only');
+      renderAuthChip(area, adminLinks, cached.role || 'student', cached.displayName || 'Account', cached.email || '');
+    }
+
     if (fbAuth && typeof fbAuth.onAuthStateChanged === 'function') {
       fbAuth.onAuthStateChanged((user) => {
         initHeader(user);
