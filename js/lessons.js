@@ -48,6 +48,71 @@ function rowToLesson(row) {
 }
 
 /* ---- 3) Content blocks ---- */
+function formatInlineText(text) {
+  return escapeHtml(text == null ? '' : String(text))
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\r?\n/g, '<br />');
+}
+
+function resolveImageUrl(src) {
+  const raw = String(src || '').trim();
+  if (!raw || /^PASTE_DRIVE_LINK/i.test(raw)) {
+    return { isPlaceholder: true, label: raw || 'Missing image URL' };
+  }
+  // Convert Google Drive share links:
+  // - https://drive.google.com/file/d/FILE_ID/view?usp=sharing
+  // - https://drive.google.com/open?id=FILE_ID
+  // - https://drive.google.com/uc?id=FILE_ID&export=view
+  const fileMatch = raw.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (fileMatch) {
+    return { isPlaceholder: false, url: 'https://lh3.googleusercontent.com/d/' + fileMatch[1] };
+  }
+  const idMatch = raw.match(/drive\.google\.com\/(?:open|uc)\?[^#]*[?&]id=([a-zA-Z0-9_-]+)/);
+  if (idMatch) {
+    return { isPlaceholder: false, url: 'https://lh3.googleusercontent.com/d/' + idMatch[1] };
+  }
+  return { isPlaceholder: false, url: raw };
+}
+
+function buildImageBlock(block) {
+  const figure = document.createElement('figure');
+  figure.className = 'lesson-figure';
+
+  const resolved = resolveImageUrl(block.src);
+  if (resolved.isPlaceholder) {
+    const box = document.createElement('div');
+    box.className = 'lesson-image-placeholder';
+    const title = document.createElement('strong');
+    title.textContent = '📷 Screenshot Placeholder: ' + resolved.label;
+    const alt = document.createElement('span');
+    alt.textContent = block.alt || 'Add a Google Drive share link for this step.';
+    box.append(title, alt);
+    figure.append(box);
+  } else {
+    const img = document.createElement('img');
+    img.src = resolved.url;
+    img.alt = block.alt || block.caption || 'Lesson screenshot';
+    img.loading = 'lazy';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => {
+      const errBox = document.createElement('div');
+      errBox.className = 'lesson-image-placeholder';
+      errBox.innerHTML = '<strong>⚠️ Image could not be loaded</strong><span>Make sure the Google Drive file is shared as “Anyone with the link”.</span>';
+      img.replaceWith(errBox);
+    });
+    figure.append(img);
+  }
+
+  if (block.caption) {
+    const cap = document.createElement('figcaption');
+    cap.className = 'lesson-caption';
+    cap.innerHTML = formatInlineText(block.caption);
+    figure.append(cap);
+  }
+
+  return figure;
+}
+
 function buildBlock(block) {
   if (block.type === 'heading') {
     const h = document.createElement('h2');
@@ -56,11 +121,14 @@ function buildBlock(block) {
   }
   if (block.type === 'paragraph') {
     const p = document.createElement('p');
-    p.textContent = block.text;
+    p.innerHTML = formatInlineText(block.text);
     return p;
   }
   if (block.type === 'code') {
     return buildCodeBlock(block.lang, block.code);
+  }
+  if (block.type === 'image') {
+    return buildImageBlock(block);
   }
   return document.createComment('unknown block type: ' + block.type);
 }

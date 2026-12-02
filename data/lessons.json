@@ -1,66 +1,137 @@
 {
   "lessons": [
     {
-      "id": "introduction-to-csharp",
-      "title": "Introduction to C#",
+      "id": "vpl-and-visual-studio-setup",
+      "title": "1.1 Visual Programming & Visual Studio Setup (Ch. 1–2)",
       "module": "Module 1",
       "difficulty": "Beginner",
       "duration": "15 min",
-      "updated": "July 2026",
+      "updated": "December 2026",
       "author": "VisualLearn Team",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "C# (pronounced “C sharp”) is a modern, object-oriented language created by Microsoft that runs on .NET. You’ll use it for desktop apps, games (via Unity), web services, and more. In this lesson you’ll write your very first program."
+          "text": "A **Visual Programming Language (VPL)** lets you build desktop apps using graphical forms, drag-and-drop controls, and an **IDE (Integrated Development Environment)** like **Microsoft Visual Studio**. In CPE 317, we use **C#** on the **.NET Framework** to create event-driven Windows Forms applications."
         },
-        { "type": "heading", "text": "What is a C# program?" },
+        { "type": "heading", "text": "Why Visual Programming & C#?" },
         {
           "type": "paragraph",
-          "text": "Every C# console app starts in a Main method. The using System; line at the top gives you built-in features like printing text to the screen. Don’t worry about every keyword yet — focus on the overall shape."
+          "text": "• **Visual Design:** Arrange buttons, labels, and text boxes visually instead of coding every pixel by hand.\n• **Event-Driven OOP:** Code runs in response to user actions (like clicking a button or typing in a box).\n• **C# & .NET:** Modern, strongly-typed language with rich built-in Windows UI libraries.\n• **Solution (.sln) vs. Project (.csproj):** A **Solution** groups one or more related **Projects** together."
+        },
+        { "type": "heading", "text": "Creating Your First Windows Forms App" },
+        {
+          "type": "paragraph",
+          "text": "**Step 1:** Open **Visual Studio** and click **Create a new project** on the start window."
+        },
+        {
+          "type": "image",
+          "src": "PASTE_DRIVE_LINK_STEP_1",
+          "alt": "Visual Studio start window with Create a new project selected",
+          "caption": "Step 1 — Select Create a new project from the Visual Studio start screen."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Step 2:** Search for **Windows Forms App (.NET Framework)** (C#), select it, and click **Next**."
+        },
+        {
+          "type": "image",
+          "src": "PASTE_DRIVE_LINK_STEP_2",
+          "alt": "Create a new project template list showing Windows Forms App (.NET Framework) C#",
+          "caption": "Step 2 — Choose Windows Forms App (.NET Framework) with the C# tag."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Step 3:** Enter a **Project name** (e.g., `HelloVisualLearn`), confirm the **Solution name**, and click **Create**. Visual Studio opens the **Form Designer**."
+        },
+        {
+          "type": "image",
+          "src": "PASTE_DRIVE_LINK_STEP_3",
+          "alt": "Visual Studio IDE showing Form1.cs Designer, Solution Explorer, and Properties Window",
+          "caption": "Step 3 — Visual Studio workspace with Form Designer, Solution Explorer, and Properties Window."
+        },
+        { "type": "heading", "text": "Key Visual Studio Windows" },
+        {
+          "type": "paragraph",
+          "text": "• **Toolbox:** Contains drag-and-drop UI controls such as **Button**, **Label**, and **TextBox**.\n• **Solution Explorer:** Displays your **Solution (.sln)**, **Project (.csproj)**, `Form1.cs`, and `Program.cs`.\n• **Properties Window:** Lets you configure a selected control's **Name** (e.g., `btnHello`) and **Text**."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Step 4:** Open the **Toolbox** on the left, then drag a **Button** and a **Label** onto `Form1`."
+        },
+        {
+          "type": "image",
+          "src": "PASTE_DRIVE_LINK_STEP_4",
+          "alt": "Dragging a Button and Label from the Toolbox onto Form1",
+          "caption": "Step 4 — Drag Button and Label controls from the Toolbox onto the form."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Step 5:** In the **Properties Window**, set the button's **Text** to `Click Me` and its **(Name)** to `btnClickMe`."
+        },
+        {
+          "type": "image",
+          "src": "PASTE_DRIVE_LINK_STEP_5",
+          "alt": "Properties Window showing Name and Text properties for the button",
+          "caption": "Step 5 — Update the control's (Name) and Text in the Properties Window."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Step 6:** Double-click the button in the designer to generate its **Click** event handler in `Form1.cs`, add the code below, and press **F5** (or **Start**) to run."
+        },
+        {
+          "type": "image",
+          "src": "PASTE_DRIVE_LINK_STEP_6",
+          "alt": "Form1.cs code editor showing btnClickMe_Click event handler",
+          "caption": "Step 6 — Write your C# event handler inside Form1.cs and press F5 to run."
+        },
+        {
+          "type": "code",
+          "lang": "Form1.cs",
+          "code": "using System;\nusing System.Windows.Forms;\n\nnamespace HelloVisualLearn\n{\n  public partial class Form1 : Form\n  {\n    public Form1()\n    {\n      InitializeComponent();\n    }\n\n    private void btnClickMe_Click(object sender, EventArgs e)\n    {\n      label1.Text = \"Hello, VisualLearn C#!\";\n    }\n  }\n}"
+        },
+        { "type": "heading", "text": "Behind the Scenes: Program.cs" },
+        {
+          "type": "paragraph",
+          "text": "Every Windows Forms app still starts inside `Main()` in **Program.cs**, which launches `Form1` using `Application.Run(...)`."
         },
         {
           "type": "code",
           "lang": "Program.cs",
-          "code": "using System;\n\nclass Program\n{\n  static void Main()\n  {\n    Console.WriteLine(\"Hello, C#!\");\n  }\n}"
-        },
-        { "type": "heading", "text": "Running your code" },
-        {
-          "type": "paragraph",
-          "text": "Save the file as Program.cs and run dotnet run in your terminal. You should see Hello, C#! printed. Congratulations — that’s your first running program!"
+          "code": "using System;\nusing System.Windows.Forms;\n\nnamespace HelloVisualLearn\n{\n  static class Program\n  {\n    [STAThread]\n    static void Main()\n    {\n      Application.EnableVisualStyles();\n      Application.SetCompatibleTextRenderingDefault(false);\n      Application.Run(new Form1());\n    }\n  }\n}"
         }
       ],
       "concepts": [
-        "What C# and .NET are",
-        "The role of the Main method",
-        "Using Console.WriteLine",
-        "Statements end with ;"
+        "Visual Programming Language (VPL) vs. text-based programming",
+        "Why C# and the .NET Framework are used",
+        "Solutions (.sln) vs. Projects (.csproj)",
+        "Toolbox, Solution Explorer, Properties Window, and Form Designer"
       ],
       "practice": {
-        "text": "Change the message inside the quotes and run the program again. Can you print your own name? What happens if you forget the semicolon at the end of the line?",
+        "text": "Add a TextBox named txtName to Form1 and update btnClickMe_Click so label1.Text greets the name typed by the user.",
         "cta": "Open exercise →"
       },
       "quiz": [
         {
-          "q": "Where does a C# console app start executing?",
+          "q": "In Visual Studio, which file groups one or more related projects together?",
           "options": [
-            "The first line of the file",
-            "The Main method",
-            "The class declaration"
+            "Form1.cs",
+            "Solution (.sln)",
+            "Properties Window"
           ],
           "answer": 1
         },
         {
-          "q": "What does Console.WriteLine do?",
+          "q": "Where do you change a Button's (Name) and Text properties in Visual Studio?",
           "options": [
-            "Reads user input",
-            "Prints text to the screen",
-            "Declares a variable"
+            "Solution Explorer",
+            "Toolbox",
+            "Properties Window"
           ],
-          "answer": 1
+          "answer": 2
         }
       ],
       "pdf": {
-        "name": "Introduction to C#.pdf",
+        "name": "Chapter 1 & 2 – VPL & VS Setup.pdf",
         "size": "2.4 MB",
         "pages": "8 pages"
       }

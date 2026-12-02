@@ -186,6 +186,50 @@
 .lesson-nav .ttl { font-weight: 600; color: var(--color-text); }
 .lesson-nav .next { text-align: right; }
 
+/* ===================== LESSON IMAGES & CAPTIONS ===================== */
+.lesson-figure {
+  margin: var(--space-4) 0 var(--space-5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.lesson-figure img {
+  width: 100%;
+  max-width: 780px;
+  height: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  background: var(--color-surface);
+}
+.lesson-caption {
+  margin-top: var(--space-2);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  max-width: 68ch;
+}
+.lesson-image-placeholder {
+  width: 100%;
+  max-width: 780px;
+  padding: var(--space-5);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  text-align: center;
+  font-size: 0.875rem;
+}
+.lesson-image-placeholder strong {
+  display: block;
+  color: var(--color-primary-dark);
+  margin-bottom: 4px;
+}
+.lesson-main p strong {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
 /* ===================== FORMS (login + admin) ===================== */
 .field { margin-bottom: var(--space-4); }
 .field label { display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: var(--space-2); }
