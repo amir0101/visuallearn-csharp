@@ -289,23 +289,19 @@
 .curriculum-list {
   flex: 1;
   overflow-y: auto;
-  padding: var(--space-2);
-  display: grid;
-  gap: var(--space-2);
+  padding: 0;
+  display: block;
 }
 
 .curriculum-group {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
   background: var(--color-surface);
 }
 .curriculum-group-header {
   width: 100%;
-  padding: 8px 12px;
+  padding: 10px 14px;
   background: var(--color-primary-dark);
   color: #ffffff;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   text-align: left;
 }
@@ -315,17 +311,17 @@
 
 .curriculum-item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 10px 14px;
   font-size: 0.8125rem;
   line-height: 1.35;
   color: var(--color-text-muted);
-  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
   text-decoration: none;
   transition: background 0.12s, color 0.12s;
 }
-.curriculum-item:first-child { border-top: none; }
 .curriculum-item:hover {
   background: var(--color-bg);
   color: var(--color-text);
@@ -335,29 +331,52 @@
   background: var(--color-primary-light);
   color: var(--color-primary-dark);
   font-weight: 700;
-  border-left: 3px solid var(--color-primary);
-  padding-left: 7px;
+}
+.curriculum-item-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
 }
 .curriculum-item .item-dot {
   flex: none;
   font-size: 0.75rem;
   margin-top: 1px;
-  opacity: 0.65;
+  color: var(--color-text-muted);
+  opacity: 0.55;
+}
+.curriculum-item.active .item-dot {
+  color: var(--color-success);
+  opacity: 1;
 }
 .curriculum-item.is-done .item-dot {
   color: var(--color-success);
   opacity: 1;
   font-weight: 700;
 }
+.curriculum-item .item-arrow {
+  flex: none;
+  font-size: 0.9rem;
+  color: var(--color-primary-dark);
+}
 
 /* Middle main article */
+.lesson-main {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-6) var(--space-7);
+  box-shadow: var(--shadow-sm);
+}
+
 .lesson-top-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
   flex-wrap: wrap;
-  padding-bottom: var(--space-4);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
 }
 .lesson-top-actions-right {

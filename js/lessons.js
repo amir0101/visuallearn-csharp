@@ -441,6 +441,9 @@ function renderCurriculum(lesson, allLessons) {
         const isDone = activeIdx >= 0 && idx < activeIdx;
         a.className = 'curriculum-item' + (isActive ? ' active' : '') + (isDone ? ' is-done' : '');
 
+        const left = document.createElement('span');
+        left.className = 'curriculum-item-left';
+
         const dot = document.createElement('span');
         dot.className = 'item-dot';
         dot.textContent = isDone ? '✓' : '•';
@@ -448,7 +451,16 @@ function renderCurriculum(lesson, allLessons) {
         const titleSpan = document.createElement('span');
         titleSpan.textContent = item.title;
 
-        a.append(dot, titleSpan);
+        left.append(dot, titleSpan);
+        a.append(left);
+
+        if (isActive) {
+          const arrow = document.createElement('span');
+          arrow.className = 'item-arrow';
+          arrow.textContent = '→';
+          a.append(arrow);
+        }
+
         itemsWrap.append(a);
       });
 

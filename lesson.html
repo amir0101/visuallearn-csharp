@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/base.css?v=6.0.0" />
-  <link rel="stylesheet" href="css/layout.css?v=7.3.0" />
+  <link rel="stylesheet" href="css/layout.css?v=7.4.0" />
   <link rel="stylesheet" href="css/components.css?v=6.0.0" />
 </head>
 <body>
@@ -42,23 +42,6 @@
     </div>
   </header>
 
-  <!-- ============ BREADCRUMB + MOBILE CURRICULUM TOGGLE ============ -->
-  <div class="container lesson-container">
-    <div class="lesson-breadcrumb-row">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="index.html">Home</a>
-        <span class="sep">/</span>
-        <a href="lesson.html?id=introduction-to-csharp">Lessons</a>
-        <span class="sep">/</span>
-        <!-- JS fills this with the current lesson's title -->
-        <span class="current" id="breadcrumb-title">Loading…</span>
-      </nav>
-      <button type="button" class="btn btn-outline btn-sm curriculum-toggle" id="curriculum-toggle" aria-expanded="false" aria-controls="lesson-curriculum">
-        ☰ All Lessons
-      </button>
-    </div>
-  </div>
-
   <div class="curriculum-backdrop" id="curriculum-backdrop" hidden></div>
 
   <main class="container lesson-container">
@@ -73,9 +56,6 @@
           </div>
           <button type="button" class="curriculum-close" id="curriculum-close" aria-label="Close lessons menu">✕</button>
         </div>
-        <div class="curriculum-filter">
-          <input type="search" id="curriculum-search" class="curriculum-search" placeholder="Filter lessons…" aria-label="Filter lessons" />
-        </div>
         <nav class="curriculum-list" id="curriculum-list" aria-label="Module lessons">
           <p class="text-sm text-muted" style="padding:var(--space-3)">Loading lessons…</p>
         </nav>
@@ -83,8 +63,19 @@
 
       <!-- ============ MAIN ARTICLE (filled by JS) ============ -->
       <article class="lesson-main">
-        <!-- Top Previous / Quiz / Next bar (filled by JS) -->
-        <div class="lesson-top-actions" id="lesson-top-actions"></div>
+        <div class="lesson-breadcrumb-row">
+          <nav class="breadcrumb" aria-label="Breadcrumb" style="padding-block:0">
+            <a href="index.html">Home</a>
+            <span class="sep">/</span>
+            <a href="lesson.html?id=introduction-to-csharp">Lessons</a>
+            <span class="sep">/</span>
+            <!-- JS fills this with the current lesson's title -->
+            <span class="current" id="breadcrumb-title">Loading…</span>
+          </nav>
+          <button type="button" class="btn btn-outline btn-sm curriculum-toggle" id="curriculum-toggle" aria-expanded="false" aria-controls="lesson-curriculum">
+            ☰ All Lessons
+          </button>
+        </div>
 
         <header>
           <!-- JS fills: difficulty/duration/module badges -->
@@ -94,6 +85,9 @@
           <!-- JS fills: author + date -->
           <div class="lesson-meta" id="lesson-byline" style="margin-top:var(--space-3)"></div>
         </header>
+
+        <!-- Previous / Quiz / Next bar (filled by JS) -->
+        <div class="lesson-top-actions" id="lesson-top-actions"></div>
 
         <!-- JS injects the content blocks (paragraphs, headings, code),
              then the practice card and quiz card, into this container. -->
@@ -176,6 +170,6 @@
   <script src="js/config.js?v=7.2.0"></script>
   <script src="js/auth.js?v=7.0.0"></script>
   <script src="js/nav.js?v=7.0.0"></script>
-  <script src="js/lessons.js?v=7.3.0"></script>
+  <script src="js/lessons.js?v=7.4.0"></script>
 </body>
 </html>
