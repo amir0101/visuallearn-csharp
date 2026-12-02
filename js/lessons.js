@@ -413,7 +413,6 @@ function renderCurriculum(lesson, allLessons) {
   });
 
   const activeIdx = allLessons.findIndex((l) => l.id === lesson.id);
-  const collapsed = new Set();
 
   function draw(filterText) {
     const q = (filterText || '').trim().toLowerCase();
@@ -426,21 +425,11 @@ function renderCurriculum(lesson, allLessons) {
       if (!visible.length) return;
 
       const wrap = document.createElement('div');
-      wrap.className = 'curriculum-group' + (collapsed.has(group.name) && !q ? ' is-collapsed' : '');
+      wrap.className = 'curriculum-group';
 
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'curriculum-group-btn';
-      const label = document.createElement('span');
-      label.textContent = group.name;
-      const chev = document.createElement('span');
-      chev.textContent = collapsed.has(group.name) && !q ? '▸' : '▾';
-      btn.append(label, chev);
-      btn.addEventListener('click', () => {
-        if (collapsed.has(group.name)) collapsed.delete(group.name);
-        else collapsed.add(group.name);
-        draw(searchEl ? searchEl.value : '');
-      });
+      const header = document.createElement('div');
+      header.className = 'curriculum-group-header';
+      header.textContent = group.name;
 
       const itemsWrap = document.createElement('div');
       itemsWrap.className = 'curriculum-group-items';
@@ -463,7 +452,7 @@ function renderCurriculum(lesson, allLessons) {
         itemsWrap.append(a);
       });
 
-      wrap.append(btn, itemsWrap);
+      wrap.append(header, itemsWrap);
       listEl.append(wrap);
     });
 
