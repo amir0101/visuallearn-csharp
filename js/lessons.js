@@ -621,7 +621,7 @@ async function loadLesson() {
 
         const all = allSnap.docs
           .map((doc) => Object.assign({ id: doc.id }, doc.data()))
-          .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+          .sort(compareLessons);
 
         allLessons = all.map(rowToLesson);
         lesson = (id ? allLessons.find((l) => l.id === id) : null) || allLessons[0];
@@ -630,7 +630,7 @@ async function loadLesson() {
         const res = await fetch('data/lessons.json');
         if (!res.ok) throw new Error('Failed to load local lessons.json');
         const data = await res.json();
-        allLessons = data.lessons;
+        allLessons = data.lessons.slice().sort(compareLessons);
         lesson = allLessons.find((l) => l.id === id) || allLessons[0];
         showOfflineBanner();
       }
@@ -639,7 +639,7 @@ async function loadLesson() {
       const res = await fetch('data/lessons.json');
       if (!res.ok) throw new Error('Failed to load lessons.json (status ' + res.status + ')');
       const data = await res.json();
-      allLessons = data.lessons;
+      allLessons = data.lessons.slice().sort(compareLessons);
       lesson = allLessons.find((l) => l.id === id) || allLessons[0];
     }
 

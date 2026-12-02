@@ -50,3 +50,56 @@ if (firebaseConfigured() && typeof firebase !== 'undefined') {
   fbAuth = firebase.auth();
   fbDb = firebase.firestore();
 }
+
+/* ---- Shared natural module & lesson sorting ---- */
+function parseModuleNumber(mod) {
+  const m = String(mod || '').match(/\d+/);
+  return m ? parseInt(m[0], 10) : null;
+}
+
+function compareModules(modA, modB) {
+  const numA = parseModuleNumber(modA);
+  const numB = parseModuleNumber(modB);
+  if (numA !== null && numB !== null && numA !== numB) return numA - numB;
+  if (numA !== null && numB === null) return -1;
+  if (numA === null && numB !== null) return 1;
+  return String(modA || '').localeCompare(String(modB || ''), undefined, {
+    numeric: true,
+    sensitivity: 'base',
+  });
+}
+
+function parseLessonNumberParts(lesson) {
+  if (lesson && typeof lesson.order === 'number' && !Number.isNaN(lesson.order)) {
+    return [lesson.order];
+  }
+  const m = String((lesson && lesson.title) || '').trim().match(/^(\d+(?:\.\d+)*)/);
+  return m ? m[1].split('.').map((n) => parseInt(n, 10)) : null;
+}
+
+function compareLessons(a, b) {
+  const modCmp = compareModules(a && a.module, b && b.module);
+  if (modCmp !== 0) return modCmp;
+
+  const partsA = parseLessonNumberParts(a);
+  const partsB = parseLessonNumberParts(b);
+  if (partsA && partsB) {
+    const len = Math.max(partsA.length, partsB.length);
+    for (let i = 0; i < len; i++) {
+      const va = i < partsA.length ? partsA[i] : 0;
+      const vb = i < partsB.length ? partsB[i] : 0;
+      if (va !== vb) return va - vb;
+    }
+  } else if (partsA && !partsB) {
+    return -1;
+  } else if (!partsA && partsB) {
+    return 1;
+  }
+
+  return (
+    String((a && a.title) || '').localeCompare(String((b && b.title) || ''), undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    }) || String((a && a.id) || '').localeCompare(String((b && b.id) || ''))
+  );
+}

@@ -141,7 +141,7 @@
     sidebar.append(allGroup);
 
     // Group per module
-    const moduleNames = Object.keys(groups).sort();
+    const moduleNames = Object.keys(groups).sort(compareModules);
     moduleNames.forEach((mod) => {
       const wrap = document.createElement('div');
       wrap.className = 'notes-group';
@@ -218,10 +218,7 @@
           }
           const rows = snap.docs
             .map((doc) => Object.assign({ id: doc.id }, doc.data()))
-            .sort((a, b) =>
-              String(a.module || '').localeCompare(String(b.module || '')) ||
-              String(a.title || '').localeCompare(String(b.title || ''))
-            );
+            .sort(compareLessons);
           lessons = rows.map(formatRow);
         } catch (liveErr) {
           console.warn('[notes] Firebase failed, falling back to local JSON:', liveErr);

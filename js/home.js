@@ -88,10 +88,7 @@
           if (!snap.empty) {
             lessons = snap.docs
               .map((doc) => Object.assign({ id: doc.id }, doc.data()))
-              .sort((a, b) =>
-                String(a.module || '').localeCompare(String(b.module || '')) ||
-                String(a.title || '').localeCompare(String(b.title || ''))
-              );
+              .sort(compareLessons);
           }
         } catch (err) {
           console.warn('[home] Firestore fetch failed, keeping fallback:', err);

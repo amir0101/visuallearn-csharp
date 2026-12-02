@@ -210,7 +210,7 @@
   flex-wrap: wrap;
 }
 
-.curriculum-toggle { display: none; }
+.lesson-breadcrumb-row .curriculum-toggle { display: none; }
 .curriculum-backdrop { display: none; }
 
 .lesson-layout {
@@ -475,7 +475,7 @@
 @media (max-width: 900px) {
   .lesson-layout { grid-template-columns: 1fr; }
   .lesson-sidebar { grid-column: auto; grid-template-columns: 1fr; }
-  .curriculum-toggle { display: inline-flex; }
+  .lesson-breadcrumb-row .curriculum-toggle { display: inline-flex; }
   .curriculum-close { display: inline-flex; }
   .lesson-curriculum {
     position: fixed;
