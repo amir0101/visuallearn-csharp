@@ -102,6 +102,7 @@ function buildCodeBlock(lang, code) {
 /* ---- 4) Quiz card — Phase 5: real grading ---- */
 function buildQuiz(quiz) {
   const card = document.createElement('div');
+  card.id = 'lesson-quiz-section';
   card.className = 'card quiz-card';
 
   if (!quiz || !quiz.length) {
@@ -313,8 +314,186 @@ function showStatus(kind, html) {
   content.append(banner);
 }
 
+/* ---- 6b) Left curriculum sidebar & top Previous/Quiz/Next bar ---- */
+function renderTopActions(lesson, allLessons) {
+  const wrap = document.getElementById('lesson-top-actions');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+
+  const index = allLessons.findIndex((l) => l.id === lesson.id);
+  const prev = index > 0 ? allLessons[index - 1] : null;
+  const next = index >= 0 && index < allLessons.length - 1 ? allLessons[index + 1] : null;
+
+  if (prev) {
+    const prevLink = document.createElement('a');
+    prevLink.href = 'lesson.html?id=' + encodeURIComponent(prev.id);
+    prevLink.className = 'btn btn-outline btn-sm';
+    prevLink.textContent = '‹ Previous';
+    wrap.append(prevLink);
+  } else {
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'btn btn-outline btn-sm btn-disabled';
+    prevBtn.disabled = true;
+    prevBtn.textContent = '‹ Previous';
+    wrap.append(prevBtn);
+  }
+
+  const right = document.createElement('div');
+  right.className = 'lesson-top-actions-right';
+
+  const quizBtn = document.createElement('button');
+  quizBtn.type = 'button';
+  quizBtn.className = 'btn btn-outline btn-sm';
+  quizBtn.textContent = 'Quiz';
+  quizBtn.addEventListener('click', () => {
+    const quizEl = document.getElementById('lesson-quiz-section');
+    if (quizEl) quizEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  right.append(quizBtn);
+
+  if (next) {
+    const nextLink = document.createElement('a');
+    nextLink.href = 'lesson.html?id=' + encodeURIComponent(next.id);
+    nextLink.className = 'btn btn-primary btn-sm';
+    nextLink.textContent = 'Next ›';
+    right.append(nextLink);
+  } else {
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'btn btn-primary btn-sm btn-disabled';
+    nextBtn.disabled = true;
+    nextBtn.textContent = 'Next ›';
+    right.append(nextBtn);
+  }
+
+  wrap.append(right);
+}
+
+function initCurriculumDrawer() {
+  const sidebar = document.getElementById('lesson-curriculum');
+  const toggle = document.getElementById('curriculum-toggle');
+  const closeBtn = document.getElementById('curriculum-close');
+  const backdrop = document.getElementById('curriculum-backdrop');
+  if (!sidebar || !toggle || sidebar.dataset.drawerBound === '1') return;
+  sidebar.dataset.drawerBound = '1';
+
+  function setOpen(open) {
+    sidebar.classList.toggle('is-open', open);
+    if (backdrop) {
+      backdrop.hidden = !open;
+      backdrop.classList.toggle('is-open', open);
+    }
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  toggle.addEventListener('click', () => setOpen(!sidebar.classList.contains('is-open')));
+  if (closeBtn) closeBtn.addEventListener('click', () => setOpen(false));
+  if (backdrop) backdrop.addEventListener('click', () => setOpen(false));
+}
+
+function renderCurriculum(lesson, allLessons) {
+  const listEl = document.getElementById('curriculum-list');
+  const searchEl = document.getElementById('curriculum-search');
+  if (!listEl) return;
+
+  initCurriculumDrawer();
+
+  // Group lessons by module while preserving order of appearance
+  const groups = [];
+  const byModule = new Map();
+  allLessons.forEach((item, idx) => {
+    const modName = (item.module || 'General').trim();
+    if (!byModule.has(modName)) {
+      const group = { name: modName, items: [] };
+      byModule.set(modName, group);
+      groups.push(group);
+    }
+    byModule.get(modName).items.push({ item, idx });
+  });
+
+  const activeIdx = allLessons.findIndex((l) => l.id === lesson.id);
+  const collapsed = new Set();
+
+  function draw(filterText) {
+    const q = (filterText || '').trim().toLowerCase();
+    listEl.innerHTML = '';
+
+    groups.forEach((group) => {
+      const visible = group.items.filter(({ item }) =>
+        !q || (item.title || '').toLowerCase().includes(q) || group.name.toLowerCase().includes(q)
+      );
+      if (!visible.length) return;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'curriculum-group' + (collapsed.has(group.name) && !q ? ' is-collapsed' : '');
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'curriculum-group-btn';
+      const label = document.createElement('span');
+      label.textContent = group.name;
+      const chev = document.createElement('span');
+      chev.textContent = collapsed.has(group.name) && !q ? '▸' : '▾';
+      btn.append(label, chev);
+      btn.addEventListener('click', () => {
+        if (collapsed.has(group.name)) collapsed.delete(group.name);
+        else collapsed.add(group.name);
+        draw(searchEl ? searchEl.value : '');
+      });
+
+      const itemsWrap = document.createElement('div');
+      itemsWrap.className = 'curriculum-group-items';
+
+      visible.forEach(({ item, idx }) => {
+        const a = document.createElement('a');
+        a.href = 'lesson.html?id=' + encodeURIComponent(item.id);
+        const isActive = item.id === lesson.id;
+        const isDone = activeIdx >= 0 && idx < activeIdx;
+        a.className = 'curriculum-item' + (isActive ? ' active' : '') + (isDone ? ' is-done' : '');
+
+        const dot = document.createElement('span');
+        dot.className = 'item-dot';
+        dot.textContent = isDone ? '✓' : '•';
+
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = item.title;
+
+        a.append(dot, titleSpan);
+        itemsWrap.append(a);
+      });
+
+      wrap.append(btn, itemsWrap);
+      listEl.append(wrap);
+    });
+
+    if (!listEl.children.length) {
+      const empty = document.createElement('p');
+      empty.className = 'text-sm text-muted';
+      empty.style.padding = 'var(--space-3)';
+      empty.textContent = 'No matching lessons.';
+      listEl.append(empty);
+    }
+
+    const activeEl = listEl.querySelector('.curriculum-item.active');
+    if (activeEl && !q) {
+      activeEl.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  if (searchEl && searchEl.dataset.bound !== '1') {
+    searchEl.dataset.bound = '1';
+    searchEl.addEventListener('input', () => draw(searchEl.value));
+  }
+
+  draw(searchEl ? searchEl.value : '');
+}
+
 /* ---- 7) Fill the page with a lesson ---- */
 function renderLesson(lesson, allLessons) {
+  renderTopActions(lesson, allLessons);
+  renderCurriculum(lesson, allLessons);
+
   document.getElementById('breadcrumb-title').textContent = lesson.title;
   document.getElementById('lesson-title').textContent = lesson.title;
 
