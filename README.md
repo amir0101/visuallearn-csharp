@@ -1,71 +1,71 @@
-# VisualLearn C# — Project README (for Cursor)
+# VisualLearn C#
 
-## Who I am / what I already know
-I'm a computer engineering student. I know **HTML and CSS solidly**, and **a little JavaScript** (basic DOM, not comfortable yet with async code, fetch, or working with external APIs/backends). I do not know React, Vue, or any frontend framework, and I don't want one used here — keep this vanilla.
+An interactive, data-driven web learning platform for the **CPE 317 · Visual Programming (C#)** course. Built with vanilla HTML5, CSS3, and JavaScript on the frontend, and **Firebase** (Authentication + Cloud Firestore) on the backend.
 
-**When writing code for me: prefer plain, readable JS over clever one-liners. Add short comments explaining anything beyond basic DOM manipulation (fetch calls, async/await, array methods like `.reduce`, regex, etc.) so I can actually learn from it, not just paste it in.**
+---
 
-## What this project is
-A W3Schools/TutorialsPoint-style learning platform for a C# / Visual Programming course ("VisualLearn C#"), built from a Figma design. It has student-facing pages and an admin dashboard for managing lesson content.
+## Pages
 
-Figma source: https://www.figma.com/design/ZbAUSdhsiqvQxCOiTjGL2u/Untitled
+1. **Home (`index.html`)** — Hero section with C# code preview and a dynamic **Featured lessons** bento grid (`js/home.js`).
+2. **Lessons (`lesson.html`)** — 3-column data-driven lesson reader (`?id=<slug>`) with a left module curriculum sidebar, center lesson article (headings, paragraphs with `**bold**` formatting, copyable code blocks, image blocks/placeholders, practice prompt, auto-graded quiz, prev/next navigation), and a right sidebar for Key Concepts, PDF download, and progress.
+3. **Notes & Resources (`notes.html`)** — Module-grouped library of lesson PDFs and resources with live keyword search (`js/notes.js`).
+4. **Log in (`login.html`) & Sign up (`signup.html`)** — Email/password authentication via Firebase Auth with Remember Me persistence, Forgot Password reset, and role-based redirection.
+5. **Admin Dashboard (`admin.html`)** — Role-gated instructor dashboard (`Auth.requireAdmin()` + `firestore.rules`) with live lesson stats, status filter tabs, one-click **Seed sample lessons**, and a create/edit/delete lesson modal (`js/admin.js`).
 
-## Pages (from the Figma file — build to match exactly: spacing, colors, typography, layout)
-1. **Home** (`index.html`) — hero section + bento-style featured lessons grid
-2. **Lesson** (`lesson.html`) — breadcrumb, title, text explanation, "Key Concepts" sidebar card, downloadable PDF card, syntax-highlighted code block, practice exercise card, quiz card, prev/next navigation. Must be **data-driven**: one template, content loaded based on a lesson ID in the URL — not a separate hardcoded HTML file per lesson.
-3. **Notes / Resources** (`notes.html`) — sidebar grouped by "Fundamentals" / "Advanced", grid of weekly resource cards
-4. **Login** (`login.html`) — split screen, role toggle (student/admin), email/password form, "remember me," social login buttons (Google + one more)
-5. **Admin Dashboard** (`admin.html`) — analytics cards, tabbed lesson management, CRUD cards (edit/delete), pagination. **Must be gated so only logged-in admins can access it.**
+---
 
-## Tech stack (do not deviate without asking me)
-- **Frontend:** plain HTML + CSS + vanilla JavaScript. No frameworks, no build tools, no npm bundler unless I explicitly ask for one later.
-- **Backend / Auth / DB:** **Supabase** (I already use it on another project, so reuse the same account/patterns). Use it for:
-  - Authentication (email/password, with a `role` field: `student` or `admin`)
-  - A `lessons` table for all lesson content
-  - Supabase Storage for PDF resources
-  - Row Level Security (RLS) so students can't write to the `lessons` table via the API
-- **Hosting:** static hosting (Vercel or Netlify) — the "backend" is just Supabase's API called from client-side JS, no server to run.
-- **Optional library:** Prism.js (via CDN script tag) for code block syntax highlighting — no build step required.
+## Tech Stack
 
-## Build order — follow these phases in sequence, don't skip ahead
-1. **Phase 1 — Static HTML/CSS.** All 5 pages built with hardcoded placeholder content, fully responsive, matching the Figma design's spacing/colors/fonts. No JS yet beyond what's trivial.
-2. **Phase 2 — JS interactivity, still no backend.** Search filtering, tab switching (Admin), mobile nav toggle, active-link highlighting in the sidebar.
-3. **Phase 3 — Data-driven lessons.** Move lesson content into a local `data/lessons.json`. `lesson.html` reads a `?id=` query param and renders the matching entry. No hardcoded per-lesson HTML files after this point.
-4. **Phase 4 — Supabase integration.** Real auth on Login, `role`-gated Admin Dashboard, `lessons` table replaces the local JSON, Admin CRUD cards actually insert/update/delete rows, PDFs served from Supabase Storage.
-5. **Phase 5 — Polish & deploy.** Quiz grading (client-side against stored answers), loading/error states on all Supabase calls, deploy to Vercel/Netlify.
+- **Frontend:** Vanilla HTML5, CSS3 (custom properties in `css/base.css`, layout in `css/layout.css`, UI components in `css/components.css`), and ES2020+ JavaScript (no frameworks or build step).
+- **Typography:** `Red Hat Display`, `Instrument Sans`, and `Red Hat Mono` via Google Fonts.
+- **Backend (Firebase Spark Free Tier):**
+  - **Firebase Authentication** — Email/password login, signup, and password reset.
+  - **Cloud Firestore** — `lessons` and `profiles` collections protected by `firestore.rules`.
+  - **Offline Fallback** — `data/lessons.json` is used automatically when Firestore is unreachable or unconfigured.
+- **PDF & Image Hosting:** Google Drive share links or static files inside `assets/pdfs/`.
+- **Hosting:** Static hosting (Netlify / GitHub Pages / Vercel).
 
-**Do not jump to Phase 4 (Supabase/auth) before Phases 1–3 are working.** I want to understand each layer before adding the next.
+---
 
-## Folder structure to use
-```
+## Folder Structure
+
+```text
 visuallearn-csharp/
-├── index.html
-├── lesson.html
-├── notes.html
-├── login.html
-├── admin.html
+├── index.html          # Landing page + dynamic Featured Lessons grid
+├── lesson.html         # 3-column data-driven lesson reader (?id=...)
+├── notes.html          # Module-grouped PDF & resources browser
+├── login.html          # Sign-in page
+├── signup.html         # Student registration page
+├── admin.html          # Role-gated instructor dashboard
+├── firestore.rules     # Cloud Firestore security rules
+├── _redirects          # Netlify routing rules
 ├── css/
-│   ├── base.css
-│   ├── layout.css
-│   └── components.css
+│   ├── base.css        # Design tokens (colors, fonts, spacing, radii)
+│   ├── layout.css      # Header, footer, grids, responsive breakpoints
+│   └── components.css  # Buttons, cards, badges, code blocks, quizzes, modals
 ├── js/
-│   ├── nav.js
-│   ├── search.js
-│   ├── lessons.js
-│   ├── auth.js
-│   └── admin.js
+│   ├── config.js       # Firebase configuration (fbApp, fbAuth, fbDb)
+│   ├── auth.js         # Session helpers, navbar chip, role gating
+│   ├── home.js         # Dynamic Featured Lessons grid on index.html
+│   ├── lessons.js      # Curriculum sidebar, block renderer, quiz grader
+│   ├── notes.js        # Resource grouping & live search
+│   ├── admin.js        # Admin CRUD, status tabs, Seed, modal editor
+│   ├── nav.js          # Mobile hamburger menu & sidebar active state
+│   └── search.js       # Legacy notes filter
 ├── data/
-│   └── lessons.json
+│   └── lessons.json    # Starter lessons & offline fallback
 └── assets/
+    └── favicon.svg     # Brand mark
 ```
 
-## Working rules for Cursor
-- Work **one page or one phase at a time**. Don't generate the whole site in a single pass.
-- Before writing Supabase/auth code (Phase 4), briefly explain the plan first — table structure, what RLS policy is being used and why — before generating it.
-- Match the Figma design's actual values (spacing, color hex codes, font sizes) rather than approximating — ask me for the Figma node/values if unsure rather than guessing.
-- Keep CSS organized by the three files above — don't dump everything into one stylesheet.
-- After finishing a page or feature, stop and let me review before continuing to the next one.
-- If something requires a concept I likely don't know yet (e.g. RLS, async/await, fetch), flag it explicitly and explain briefly rather than silently using it.
+---
 
-## Definition of done
-The site is "done" when: all 5 pages match the Figma design responsively, lesson content is fully data-driven from Supabase, login/roles actually gate the admin dashboard, admin CRUD actually persists changes, and the site is deployed and reachable via a public URL.
+## Local Development
+
+Run a local static server from the project root (opening HTML files directly via `file://` will block `fetch()` calls):
+
+```bash
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000` in your browser.

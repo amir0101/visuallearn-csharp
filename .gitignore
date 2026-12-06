@@ -24,8 +24,10 @@ npm-debug.log*
 tmp/
 temp/
 
-# Private developer notes
+# Private developer notes & local docs
 DEVELOPER_GUIDE.md
+PROJECT_REPORT.md
+SETUP.md
 
 # Firebase local CLI/emulator files
 .firebase/
