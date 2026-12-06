@@ -7,31 +7,37 @@
    Change a value here and it updates everywhere.
    ========================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Display:wght@600;700&family=Red+Hat+Mono:wght@400;500&display=swap');
 
 /* ---- Design tokens (CSS variables) ---- */
 :root {
-  /* Color palette — Forest Teal, Mint & Lime LMS theme */
-  --color-bg:            #f6fbf9;  /* soft mint-white page background */
-  --color-surface:       #ffffff;  /* crisp white cards / panels */
-  --color-surface-alt:   #e8f3f0;  /* soft mint alt surface */
-  --color-text:          #0e3b36;  /* deep forest teal primary text */
-  --color-text-muted:    #526b67;  /* muted sage-slate secondary text */
-  --color-border:        #d7e6e2;  /* hairline mint-grey borders */
+  /* Color palette — Slate, Warm Paper & Gold LMS theme */
+  --color-bg:            #F9FAF7;  /* warm off-white page background */
+  --color-surface:       #FFFFFF;  /* crisp white cards / panels */
+  --color-surface-alt:   #F3F4F1;  /* soft warm-grey alt surface */
+  --color-surface-muted: #EDEEEB;  /* subtle container fill */
+  --color-text:          #1A1C1B;  /* deep charcoal primary text */
+  --color-text-muted:    #404945;  /* muted slate-grey secondary text */
+  --color-text-subtle:   #717975;  /* subtle outline/caption text */
+  --color-border:        #DCE4DF;  /* hairline surface-variant borders */
+  --color-border-strong: #C0C8C3;  /* stronger button/input outline */
 
-  --color-primary:       #115e54;  /* rich forest teal — main brand */
-  --color-primary-dark:  #0e3b36;  /* deep forest teal — hover / dark sections */
-  --color-primary-light: #e6f4f1;  /* soft mint — tinted backgrounds */
+  --color-primary:       #374151;  /* charcoal slate — main brand */
+  --color-primary-dark:  #1F2937;  /* deep slate — hover / dark sections / code */
+  --color-primary-light: #ECEEF1;  /* soft slate-mint — tinted backgrounds */
+  --color-on-primary-container: #D1D5DB; /* light grey text on dark slate */
 
-  --color-accent:        #13796b;  /* medium teal — secondary accent */
-  --color-accent-lime:   #e2ea3b;  /* lime-yellow highlight */
-  --color-success:       #65a30d;  /* fresh lime-green */
-  --color-warning:       #f59e0b;  /* warm amber */
-  --color-danger:        #ef4444;  /* coral red */
+  --color-accent:        #374151;  /* slate — secondary accent */
+  --color-accent-gold:   #EAB308;  /* warm gold eyebrow & highlight */
+  --color-accent-lime:   #EAB308;  /* alias for legacy eyebrow/footer mark */
+  --color-success:       #65A30D;  /* fresh lime-green checkmarks */
+  --color-warning:       #EAB308;  /* warm amber/gold */
+  --color-danger:        #B91C1C;  /* crisp red */
 
   /* Typography */
-  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: 'Fira Code', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: 'Red Hat Display', 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-sans:    'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono:    'Red Hat Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Spacing scale — everything is a multiple of 4px */
   --space-1: 0.25rem;  /* 4px  */
@@ -40,22 +46,24 @@
   --space-4: 1rem;     /* 16px */
   --space-5: 1.5rem;   /* 24px */
   --space-6: 2rem;     /* 32px */
-  --space-7: 3rem;     /* 48px */
+  --space-7: 2.5rem;   /* 40px */
   --space-8: 4rem;     /* 64px */
 
   /* Corner radii */
+  --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-full: 999px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
 
   /* Elevation (shadows) */
-  --shadow-sm: 0 1px 3px  rgba(14, 59, 54, 0.06);
-  --shadow-md: 0 6px 16px rgba(14, 59, 54, 0.08);
-  --shadow-lg: 0 14px 36px rgba(14, 59, 54, 0.14);
+  --shadow-sm: 0 1px 2px rgba(26, 28, 27, 0.05);
+  --shadow-md: 0 4px 14px rgba(26, 28, 27, 0.07);
+  --shadow-lg: 0 12px 32px rgba(26, 28, 27, 0.12);
 
   /* Layout constants */
-  --container: 1200px;     /* max content width */
+  --container: 1280px;     /* max content width (max-w-7xl) */
   --nav-height: 64px;      /* header height */
 }
 
@@ -85,17 +93,18 @@ a:hover { text-decoration: underline; }
 ul, ol { list-style: none; padding: 0; }
 
 h1, h2, h3, h4, h5, h6 {
-  line-height: 1.18;
+  font-family: var(--font-display);
+  line-height: 1.2;
   font-weight: 700;
   color: var(--color-text);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
 /* ---- Base typography helpers ---- */
-h1 { font-size: clamp(2rem, 4vw, 3rem); }
-h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); }
-h3 { font-size: 1.25rem; }
-h4 { font-size: 1.0625rem; }
+h1 { font-size: clamp(1.75rem, 3vw, 2.25rem); }
+h2 { font-size: clamp(1.375rem, 2.2vw, 1.75rem); }
+h3 { font-size: 1.125rem; }
+h4 { font-size: 1rem; }
 
 p { color: var(--color-text-muted); }
 
@@ -104,27 +113,26 @@ p { color: var(--color-text-muted); }
 .text-xs    { font-size: 0.75rem; }
 .text-center { text-align: center; }
 
-/* ---- Code / syntax block base styling ----
-   (Prism.js is added in a later phase; this gives the
-   block a clean look even before syntax highlighting.) */
+/* ---- Code / syntax block base styling ---- */
 pre, code { font-family: var(--font-mono); }
 
 pre {
-  background: #0e3b36;            /* deep forest teal editor background */
-  color: #e6f4f1;
+  background: var(--color-primary-dark); /* deep slate editor background */
+  color: #FFFFFF;
   padding: var(--space-4);
   border-radius: var(--radius-md);
   overflow-x: auto;
-  font-size: 0.875rem;
-  line-height: 1.7;
+  font-size: 0.8125rem;
+  line-height: 1.65;
 }
 
 :not(pre) > code {
   background: var(--color-surface-alt);
-  color: var(--color-primary-dark);
+  color: var(--color-text);
   padding: 0.15em 0.4em;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   font-size: 0.875em;
+  font-weight: 500;
 }
 
 /* ---- Accessibility: visible focus ring ---- */
