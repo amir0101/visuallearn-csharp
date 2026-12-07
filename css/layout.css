@@ -74,14 +74,24 @@
 }
 
 .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 6px 14px;
   border-radius: var(--radius-sm);
   color: var(--color-text-muted);
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
   transition: background 0.12s ease-out, color 0.12s ease-out, box-shadow 0.12s ease-out;
 }
+.nav-link svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.nav-link[hidden] { display: none; }
 .nav-link:hover { color: var(--color-text); text-decoration: none; }
 .nav-link.active {
   color: var(--color-text);
@@ -550,8 +560,11 @@
     border: 0;
     padding: 0;
   }
-  .nav-actions { margin-left: 0; flex-direction: column; }
+  .nav-actions { margin-left: 0; flex-direction: column; align-items: stretch; }
   .nav-actions .btn { width: 100%; }
+  #auth-area { width: 100%; }
+  .auth-chip { width: 100%; flex-wrap: wrap; justify-content: space-between; }
+  .auth-divider { display: none; }
   .login-split { grid-template-columns: 1fr; }
   .login-aside { display: none; }          /* keep the form front-and-center on phones */
   .bento { grid-template-columns: 1fr; grid-auto-rows: auto; }

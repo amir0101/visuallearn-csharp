@@ -77,7 +77,22 @@
 .badge-success { background: #ecfccb; color: #3f6212; }
 .badge-warning { background: #fef3c7; color: #b45309; }
 .badge-accent  { background: var(--color-surface-alt); color: var(--color-text); }
-.auth-chip .badge-primary { background: #E0F2FE; color: #0369A1; }
+.auth-chip .badge-admin {
+  background: #E0F2FE;
+  color: #0369A1;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  gap: 5px;
+}
+.auth-chip .badge-student {
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  gap: 5px;
+}
 
 /* ===================== BREADCRUMB ===================== */
 .breadcrumb {
@@ -556,12 +571,35 @@
 /* When a session exists, hide the static login buttons;
    auth.js fills #auth-area with the role chip + Log out. */
 body.is-authed .nav-actions > .btn { display: none !important; }
-#auth-area { display: inline-flex; align-items: center; gap: var(--space-2); }
+#auth-area { display: inline-flex; align-items: center; gap: var(--space-3); }
 .auth-chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: 4px 4px 4px 0;
+  gap: 12px;
+}
+.auth-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--color-border);
+  flex-shrink: 0;
+}
+.auth-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.auth-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-size: 0.75rem;
+  font-weight: 600;
+  flex-shrink: 0;
 }
 .auth-name {
   font-size: 0.875rem;
@@ -572,7 +610,21 @@ body.is-authed .nav-actions > .btn { display: none !important; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#logout-btn { white-space: nowrap; }
+.auth-logout-btn {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  white-space: nowrap;
+}
+.auth-logout-btn svg {
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
 
 /* ---- Lesson editor modal (admin) ---- */
 .modal-overlay {
