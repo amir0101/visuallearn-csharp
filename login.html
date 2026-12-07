@@ -83,17 +83,18 @@
     </main>
   </div>
 
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="js/config.js?v=7.0.0"></script>
-  <script src="js/auth.js?v=7.0.0"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
+  <script src="js/config.js?v=7.2.0" defer></script>
+  <script src="js/auth.js?v=7.0.0" defer></script>
   <script>
   (function () {
     const form = document.getElementById('login-form');
     const msg = document.getElementById('auth-msg');
     const submit = document.getElementById('auth-submit');
     const forgotLink = document.getElementById('forgot-password');
+    let scriptsReady = false;
 
     function setMsg(text, kind) {
       msg.textContent = text || '';
@@ -114,12 +115,17 @@
       }
       return null;
     }
-    const d = diagnose();
-    if (d) setMsg(d.text, d.kind);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      scriptsReady = true;
+      const d = diagnose();
+      if (d) setMsg(d.text, d.kind);
+    });
 
     if (forgotLink) {
       forgotLink.addEventListener('click', async (e) => {
         e.preventDefault();
+        if (!scriptsReady) { setMsg('Loading authentication… please try again in a moment.'); return; }
         const diag = diagnose();
         if (diag) { setMsg(diag.text, diag.kind); return; }
         const email = document.getElementById('email').value.trim();
@@ -140,6 +146,7 @@
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!scriptsReady) { setMsg('Loading authentication… please try again in a moment.'); return; }
 
       const diag = diagnose();
       if (diag) { setMsg(diag.text, diag.kind); return; }

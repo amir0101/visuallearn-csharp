@@ -90,16 +90,17 @@ function buildImageBlock(block) {
     figure.append(box);
   } else {
     const img = document.createElement('img');
-    img.src = resolved.url;
-    img.alt = block.alt || block.caption || 'Lesson screenshot';
     img.loading = 'lazy';
+    img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
+    img.alt = block.alt || block.caption || 'Lesson screenshot';
     img.addEventListener('error', () => {
       const errBox = document.createElement('div');
       errBox.className = 'lesson-image-placeholder';
       errBox.innerHTML = '<strong>⚠️ Image could not be loaded</strong><span>Make sure the Google Drive file is shared as “Anyone with the link”.</span>';
       img.replaceWith(errBox);
     });
+    img.src = resolved.url;
     figure.append(img);
   }
 
@@ -662,22 +663,66 @@ function renderLesson(lesson, allLessons) {
   document.title = lesson.title + ' — VisualLearn C#';
 }
 
-/* ---- 8) Boot: show loading, fetch, render, or show error ---- */
+/* ---- 8) sessionStorage cache + boot ---- */
+const LESSONS_CACHE_KEY = 'vl_published_lessons';
+
+function stableSerialize(lessons) {
+  return JSON.stringify(lessons, (_, val) =>
+    val && typeof val === 'object' && !Array.isArray(val)
+      ? Object.keys(val).sort().reduce((acc, k) => { acc[k] = val[k]; return acc; }, {})
+      : val
+  );
+}
+
+function readLessonsCache() {
+  try {
+    const raw = sessionStorage.getItem(LESSONS_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length ? parsed : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function writeLessonsCache(lessons) {
+  try {
+    if (Array.isArray(lessons) && lessons.length) {
+      sessionStorage.setItem(LESSONS_CACHE_KEY, stableSerialize(lessons));
+    }
+  } catch (_) { /* ignore storage errors */ }
+}
+
 async function loadLesson() {
   const id = getLessonId();
-  const content = document.getElementById('lesson-content');
+  const cachedRows = readLessonsCache();
+  let renderedCached = false;
+  let cachedSerialized = '';
 
-  // Loading state
-  showStatus('loading',
-    '<strong style="display:block;margin-bottom:4px">Loading lesson…</strong>' +
-    '<span class="text-sm">Fetching from ' + (fbDb ? 'Firebase' : 'local data') + '.</span>'
-  );
+  if (cachedRows) {
+    const cachedLessons = cachedRows.map(rowToLesson);
+    const cachedLesson = id
+      ? cachedLessons.find((l) => l.id === id)
+      : cachedLessons[0];
+    if (cachedLesson) {
+      renderLesson(cachedLesson, cachedLessons);
+      renderedCached = true;
+      cachedSerialized = stableSerialize(cachedRows);
+    }
+  }
+
+  if (!renderedCached) {
+    showStatus('loading',
+      '<strong style="display:block;margin-bottom:4px">Loading lesson…</strong>' +
+      '<span class="text-sm">Fetching from ' + (fbDb ? 'Firebase' : 'local data') + '.</span>'
+    );
+  }
 
   try {
-    let lesson, allLessons;
+    let rawRows = null;
 
     if (fbDb) {
-      // Try Firestore first. If it fails or is empty, fall through to local JSON.
+      // Refresh from Firestore in the background (or foreground on cold cache).
       try {
         const allSnap = await fbDb
           .collection('lessons')
@@ -688,29 +733,41 @@ async function loadLesson() {
           throw new Error('No published lessons in Firestore yet.');
         }
 
-        const all = allSnap.docs
+        rawRows = allSnap.docs
           .map((doc) => Object.assign({ id: doc.id }, doc.data()))
           .sort(compareLessons);
 
-        allLessons = all.map(rowToLesson);
-        lesson = (id ? allLessons.find((l) => l.id === id) : null) || allLessons[0];
+        writeLessonsCache(rawRows);
       } catch (liveErr) {
+        if (renderedCached) {
+          console.warn('[lessons] Background Firebase refresh failed, keeping cached lesson:', liveErr);
+          return;
+        }
         console.warn('[lessons] Firebase fetch failed, falling back to local JSON:', liveErr);
         const res = await fetch('data/lessons.json');
         if (!res.ok) throw new Error('Failed to load local lessons.json');
         const data = await res.json();
-        allLessons = data.lessons.slice().sort(compareLessons);
-        lesson = allLessons.find((l) => l.id === id) || allLessons[0];
+        rawRows = (Array.isArray(data.lessons) ? data.lessons.slice() : []).sort(compareLessons);
+        writeLessonsCache(rawRows);
         showOfflineBanner();
       }
     } else {
+      if (renderedCached) return;
       // No Firebase configured at all — local JSON only.
       const res = await fetch('data/lessons.json');
       if (!res.ok) throw new Error('Failed to load lessons.json (status ' + res.status + ')');
       const data = await res.json();
-      allLessons = data.lessons.slice().sort(compareLessons);
-      lesson = allLessons.find((l) => l.id === id) || allLessons[0];
+      rawRows = (Array.isArray(data.lessons) ? data.lessons.slice() : []).sort(compareLessons);
+      writeLessonsCache(rawRows);
     }
+
+    const freshSerialized = stableSerialize(rawRows);
+    if (renderedCached && freshSerialized === cachedSerialized) {
+      return;
+    }
+
+    const allLessons = rawRows.map(rowToLesson);
+    const lesson = (id ? allLessons.find((l) => l.id === id) : null) || allLessons[0];
 
     if (!lesson) {
       throw new Error('No lesson found with id "' + (id || '') + '".');
@@ -719,11 +776,13 @@ async function loadLesson() {
     renderLesson(lesson, allLessons);
   } catch (err) {
     console.error('[lessons] load error:', err);
-    showStatus('error',
-      '<strong style="display:block;margin-bottom:4px">Could not load this lesson.</strong>' +
-      '<span class="text-sm">' + escapeHtml(err.message || String(err)) + '</span>' +
-      '<br><a href="index.html" class="btn btn-ghost btn-sm" style="margin-top:var(--space-3)">← Back to home</a>'
-    );
+    if (!renderedCached) {
+      showStatus('error',
+        '<strong style="display:block;margin-bottom:4px">Could not load this lesson.</strong>' +
+        '<span class="text-sm">' + escapeHtml(err.message || String(err)) + '</span>' +
+        '<br><a href="index.html" class="btn btn-ghost btn-sm" style="margin-top:var(--space-3)">← Back to home</a>'
+      );
+    }
   }
 }
 

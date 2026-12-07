@@ -6,14 +6,12 @@
    - Tabs filter by status.
    - PDF links support Google Drive URLs or static repo paths
      (e.g. assets/pdfs/Introduction to C#.pdf) — 100% Spark free tier.
-   - Includes one-click "Seed sample lessons" when Firestore is empty.
    ========================================================= */
 
 (function () {
   const tbody     = document.getElementById('lessons-tbody');
   const banner    = document.getElementById('admin-banner');
   const overlay   = document.getElementById('lesson-modal');
-  const seedBtn   = document.getElementById('seed-lessons');
   const adminMain = document.getElementById('admin-main');
 
   // ---- If Firebase isn't configured, show a static warning and stop ----
@@ -40,7 +38,6 @@
 
   async function initDashboard() {
     document.getElementById('add-lesson').addEventListener('click', () => openModal(null));
-    if (seedBtn) seedBtn.addEventListener('click', seedSampleLessons);
     wireTabs();
     wireModal();
     await loadLessons();
@@ -60,7 +57,6 @@
       lessonsCache = rows.map(rowToAdmin);
       renderRows(lessonsCache);
       updateStats(lessonsCache);
-      if (seedBtn) seedBtn.hidden = lessonsCache.length > 0;
       setBanner('Connected to Firebase Firestore. ' + lessonsCache.length + ' lesson(s) in the database.', 'muted');
     } catch (err) {
       console.error('[admin] loadLessons error:', err);
@@ -71,50 +67,6 @@
         '</div></td></tr>';
       setBanner('Could not reach Firebase — check your config and Firestore rules.', 'danger');
       updateStats(null);
-    }
-  }
-
-  async function seedSampleLessons() {
-    if (!seedBtn) return;
-    seedBtn.disabled = true;
-    seedBtn.textContent = 'Seeding…';
-    try {
-      const res = await fetch('data/lessons.json');
-      if (!res.ok) throw new Error('Failed to read data/lessons.json');
-      const json = await res.json();
-      const lessons = Array.isArray(json.lessons) ? json.lessons : [];
-      const batch = fbDb.batch();
-
-      lessons.forEach((l) => {
-        const ref = fbDb.collection('lessons').doc(l.id);
-        batch.set(ref, {
-          id: l.id,
-          title: l.title || '',
-          module: l.module || '',
-          difficulty: l.difficulty || '',
-          duration: l.duration || '',
-          updated: l.updated || formatMonthYear(new Date()),
-          author: l.author || 'VisualLearn Team',
-          content: Array.isArray(l.blocks) ? l.blocks : (Array.isArray(l.content) ? l.content : []),
-          concepts: Array.isArray(l.concepts) ? l.concepts : [],
-          practice: l.practice || { text: '', cta: 'Open exercise →' },
-          quiz: Array.isArray(l.quiz) ? l.quiz : [],
-          pdf_name: (l.pdf && l.pdf.name) || l.pdf_name || null,
-          pdf_size: (l.pdf && l.pdf.size) || l.pdf_size || null,
-          pdf_pages: (l.pdf && l.pdf.pages) || l.pdf_pages || null,
-          pdf_url: (l.pdf && (l.pdf.url || l.pdf.path)) || l.pdf_url || l.pdf_path || null,
-          status: l.status || 'published',
-        }, { merge: true });
-      });
-
-      await batch.commit();
-      await loadLessons();
-    } catch (err) {
-      console.error('[admin] seed error:', err);
-      alert('Seed failed: ' + (err.message || err));
-    } finally {
-      seedBtn.disabled = false;
-      seedBtn.textContent = 'Seed sample lessons';
     }
   }
 
@@ -363,6 +315,7 @@
       };
 
       await fbDb.collection('lessons').doc(id).set(row, { merge: true });
+      try { sessionStorage.removeItem('vl_published_lessons'); } catch (_) {}
 
       msg.style.color = 'var(--color-success)';
       msg.textContent = 'Saved.';
@@ -383,6 +336,7 @@
     if (!confirm('Delete "' + row.title + '"? This cannot be undone.')) return;
     try {
       await fbDb.collection('lessons').doc(row.id).delete();
+      try { sessionStorage.removeItem('vl_published_lessons'); } catch (_) {}
       await loadLessons();
     } catch (err) {
       console.error('[admin] delete error:', err);

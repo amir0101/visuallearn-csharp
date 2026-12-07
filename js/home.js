@@ -76,7 +76,54 @@
     return a;
   }
 
+  const LESSONS_CACHE_KEY = 'vl_published_lessons';
+
+  function stableSerialize(lessons) {
+    return JSON.stringify(lessons, (_, val) =>
+      val && typeof val === 'object' && !Array.isArray(val)
+        ? Object.keys(val).sort().reduce((acc, k) => { acc[k] = val[k]; return acc; }, {})
+        : val
+    );
+  }
+
+  function readLessonsCache() {
+    try {
+      const raw = sessionStorage.getItem(LESSONS_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) && parsed.length ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeLessonsCache(lessons) {
+    try {
+      if (Array.isArray(lessons) && lessons.length) {
+        sessionStorage.setItem(LESSONS_CACHE_KEY, stableSerialize(lessons));
+      }
+    } catch (_) { /* ignore storage errors */ }
+  }
+
+  function renderFeatured(lessons) {
+    if (!lessons || !lessons.length) return;
+    grid.innerHTML = '';
+    lessons.forEach((lesson, idx) => {
+      grid.append(buildTile(lesson, idx, lessons.length));
+    });
+  }
+
   async function loadFeatured() {
+    const cached = readLessonsCache();
+    let renderedCached = false;
+    let cachedSerialized = '';
+
+    if (cached) {
+      renderFeatured(cached);
+      renderedCached = true;
+      cachedSerialized = stableSerialize(cached);
+    }
+
     try {
       let lessons = null;
       if (typeof fbDb !== 'undefined' && fbDb) {
@@ -89,25 +136,29 @@
             lessons = snap.docs
               .map((doc) => Object.assign({ id: doc.id }, doc.data()))
               .sort(compareLessons);
+            const freshSerialized = stableSerialize(lessons);
+            writeLessonsCache(lessons);
+            if (!renderedCached || freshSerialized !== cachedSerialized) {
+              renderFeatured(lessons);
+            }
+            return;
           }
         } catch (err) {
           console.warn('[home] Firestore fetch failed, keeping fallback:', err);
+          if (renderedCached) return;
         }
       }
 
-      if (!lessons) {
-        const res = await fetch('data/lessons.json');
-        if (!res.ok) return;
-        const json = await res.json();
-        lessons = Array.isArray(json.lessons) ? json.lessons : [];
-      }
+      if (renderedCached) return;
 
+      const res = await fetch('data/lessons.json');
+      if (!res.ok) return;
+      const json = await res.json();
+      lessons = (Array.isArray(json.lessons) ? json.lessons.slice() : []).sort(compareLessons);
       if (!lessons.length) return;
 
-      grid.innerHTML = '';
-      lessons.forEach((lesson, idx) => {
-        grid.append(buildTile(lesson, idx, lessons.length));
-      });
+      writeLessonsCache(lessons);
+      renderFeatured(lessons);
     } catch (err) {
       console.warn('[home] could not render featured lessons:', err);
     }
