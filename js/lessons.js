@@ -51,6 +51,7 @@ function rowToLesson(row) {
 function formatInlineText(text) {
   return escapeHtml(text == null ? '' : String(text))
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\r?\n/g, '<br />');
 }
 
@@ -121,9 +122,12 @@ function buildBlock(block) {
     return h;
   }
   if (block.type === 'paragraph') {
+    const card = document.createElement('div');
+    card.className = 'lesson-card';
     const p = document.createElement('p');
     p.innerHTML = formatInlineText(block.text);
-    return p;
+    card.append(p);
+    return card;
   }
   if (block.type === 'code') {
     return buildCodeBlock(block.lang, block.code);
